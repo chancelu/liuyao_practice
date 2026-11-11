@@ -1,10 +1,10 @@
 // 格局专册 —— 正格取舍细则 + 外格（变格）检测 + 每格白话解读与实战要点
 // 正格体系据《子平真诠》（月令取格、相神成败救应）；外格据《滴天髓》从象化象专旺诸章、
 // 《三命通会》杂格卷、《渊海子平》论格局法。检测为教学级启发式，真格与否须人工细核。
-import type { PillarInfo } from './engine';
-import { shiShen, TIAN_GAN_HE } from './engine';
-import { BRANCH_ELEMENT } from '../liuyao/constants';
-import type { Element5 } from '../liuyao/constants';
+import type { PillarInfo } from './engine.js';
+import { shiShen, TIAN_GAN_HE } from './engine.js';
+import { BRANCH_ELEMENT } from '../liuyao/constants.js';
+import type { Element5 } from '../liuyao/constants.js';
 
 // ============ 正格（八正格 + 建禄阳刃）逐格解读 ============
 // explain：把口诀翻成能照着用的白话；practice：实战派（算命师日常）怎么用这格

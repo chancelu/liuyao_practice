@@ -1,12 +1,12 @@
 // 八字排盘引擎 —— 排四柱、定十神、地势自坐、神煞胎元、三因子旺衰、排大运
 // 体系依据：《千里命稿》《四柱预测学》排盘法；《渊海子平》十神六亲；
 // 《滴天髓》旺衰喜忌；《子平真诠》月令格局；《三命通会》纳音神煞
-import { STEMS, BRANCHES, STEM_ELEMENT, BRANCH_ELEMENT, SHENG, KE, SEASON_WANG, xunKong } from '../liuyao/constants';
-import type { Element5 } from '../liuyao/constants';
-import { computeGanZhi, jiaziOf, nearbyJie } from '../liuyao/calendar';
-import type { GanZhi } from '../liuyao/calendar';
-import { detectWaige } from './geju';
-import type { WaigeMatch } from './geju';
+import { STEMS, BRANCHES, STEM_ELEMENT, BRANCH_ELEMENT, SHENG, KE, SEASON_WANG, xunKong } from '../liuyao/constants.js';
+import type { Element5 } from '../liuyao/constants.js';
+import { computeGanZhi, jiaziOf, nearbyJie } from '../liuyao/calendar.js';
+import type { GanZhi } from '../liuyao/calendar.js';
+import { detectWaige } from './geju.js';
+import type { WaigeMatch } from './geju.js';
 
 export const ELEMENTS: Element5[] = ['木', '火', '土', '金', '水'];
 

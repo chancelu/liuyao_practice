@@ -1,6 +1,6 @@
 // 奇门遁甲（转盘）基础常量 —— 依据《烟波钓叟歌》《遁甲演义》《奇门遁甲统宗》与张志春《神奇之门》转盘体系
 // 九宫洛书：戴九履一、左三右七、二四为肩、六八为足、五居中宫
-import type { Element5 } from '../liuyao/constants';
+import type { Element5 } from '../liuyao/constants.js';
 
 // ============ 九宫 ============
 export interface PalaceDef {
@@ -91,6 +91,7 @@ export const JU_SHU: Record<string, { dun: '阳' | '阴'; ju: [number, number, n
   冬至: { dun: '阳', ju: [1, 7, 4] }, 惊蛰: { dun: '阳', ju: [1, 7, 4] },
   小寒: { dun: '阳', ju: [2, 8, 5] },
   大寒: { dun: '阳', ju: [3, 9, 6] }, 春分: { dun: '阳', ju: [3, 9, 6] },
+  立春: { dun: '阳', ju: [8, 5, 2] }, // 歌诀「立春八五二」；缺此条会让立春至雨水（约 2/4–2/18）无法起局
   雨水: { dun: '阳', ju: [9, 6, 3] },
   清明: { dun: '阳', ju: [4, 1, 7] }, 立夏: { dun: '阳', ju: [4, 1, 7] },
   谷雨: { dun: '阳', ju: [5, 2, 8] }, 小满: { dun: '阳', ju: [5, 2, 8] },
