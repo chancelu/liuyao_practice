@@ -1,0 +1,77 @@
+.almanac-page { --almanac-gold: #e3c57c; --almanac-muted: #b9ad94; width: 100%; min-width: 0; flex: 1; min-height: 0; overflow-y: auto; color: #eee6d4; }
+.almanac-wrap { width: min(1180px, 100%); margin: 0 auto; padding: 34px 24px 60px; }
+.almanac-page :is(h2,h3,h4) { font-family: 'Songti SC','STSong','SimSun',serif; }
+.almanac-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+.almanac-eyebrow { color: var(--almanac-gold); font-size: 11px; letter-spacing: .24em; margin-bottom: 12px; }
+.almanac-heading h2 { font-size: clamp(30px, 4vw, 40px); line-height: 1.3; font-weight: 500; letter-spacing: .08em; }
+.almanac-intro { max-width: 650px; color: var(--almanac-muted); font-size: 14px; line-height: 1.85; margin-top: 12px; }
+.almanac-update { flex-shrink: 0; text-align: right; padding-top: 6px; color: var(--almanac-muted); font-size: 12px; line-height: 1.85; }
+.almanac-update span { display: block; }
+.almanac-update button { min-height: 44px; margin-top: 8px; color: var(--almanac-gold); text-decoration: underline; text-underline-offset: 5px; }
+.almanac-page :is(button,a,summary):focus-visible { outline: 2px solid #edcc7b; outline-offset: 4px; }
+.almanac-error { padding: 16px 20px; border: 1px solid #ac6f4b; color: #f3c4a1; background: #281b10; border-radius: 10px; margin-bottom: 20px; }
+.almanac-date-card { position: relative; background: linear-gradient(115deg,#f4ecd9,#e6d4af); color: #352c20; border: 1px solid #c8b68e; border-radius: 16px; padding: 28px 30px; display: grid; grid-template-columns: 1.05fr 1.6fr; gap: 26px; }
+.almanac-date-card::after { content: ''; position: absolute; inset: 6px; border: 1px solid #a6906250; border-radius: 11px; pointer-events: none; }
+.almanac-date-label { font-size: 12px; letter-spacing: .12em; color: #6b593e; }
+.almanac-date-card time { display: block; font-family: Georgia,'Songti SC',serif; font-size: clamp(32px,4vw,44px); line-height: 1.3; margin: 8px 0; }
+.almanac-lunar-date { font-size: 16px; line-height: 1.7; }
+.almanac-date-card .almanac-holiday { font-size: 12px; color: #705330; margin-top: 8px; }
+.almanac-pillars { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; align-items: center; border-left: 1px solid #8a724c40; padding-left: 26px; }
+.almanac-pillar { text-align: center; }
+.almanac-pillar dt { font-size: 12px; color: #6b593e; }
+.almanac-pillar dd { font-size: 26px; line-height: 1.6; font-family: 'Songti SC',serif; }
+.almanac-pillar small { display: block; font-size: 11px; color: #6b593e; }
+.almanac-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; padding: 18px 4px 24px; color: #d6c7a9; font-size: 13px; line-height: 1.9; }
+.almanac-summary b { color: #f0d391; font-weight: 500; }
+.almanac-section { margin-top: 30px; scroll-margin-top: 20px; }
+.almanac-section-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 16px; }
+.almanac-section-head h3 { font-size: 22px; font-weight: 500; color: #eddfbf; }
+.almanac-section-head p { font-size: 12px; color: var(--almanac-muted); line-height: 1.8; }
+.almanac-two-col { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
+.almanac-box { padding: 22px; border: 1px solid #c9a96230; border-radius: 12px; background: #17140fe8; min-width: 0; }
+.almanac-box-title { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; }
+.almanac-box-title h4 { font-size: 19px; color: #eddfbf; }
+.almanac-box-title span { margin-left: auto; font-size: 12px; color: var(--almanac-muted); }
+.almanac-seal { display: inline-grid; place-items: center; width: 36px; height: 36px; border: 1px solid #c6a26165; border-radius: 8px; color: #edcc7b; background: #b8924020; font-family: 'Songti SC',serif; font-size: 21px; }
+.almanac-seal-avoid { color: #eab29a; border-color: #a7655060; background: #a6543720; }
+.almanac-terms { display: flex; flex-wrap: wrap; gap: 9px; }
+.almanac-term { display: inline-block; border-radius: 5px; border: 1px solid #c9a96226; background: #242016; padding: 6px 11px; font-size: 14px; line-height: 1.7; color: #e5d3a8; }
+.almanac-terms-avoid .almanac-term { background: #241b16; color: #e5c5b1; border-color: #ae70552b; }
+.almanac-explanation { font-size: 12px; line-height: 1.9; color: var(--almanac-muted); margin-top: 15px; }
+.almanac-facts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.almanac-fact { border: 1px solid #c9a96225; border-radius: 10px; padding: 18px; background: #17140fe0; min-width: 0; }
+.almanac-fact dt { font-size: 12px; color: var(--almanac-muted); margin-bottom: 9px; }
+.almanac-fact dd { font-size: 16px; line-height: 1.8; color: #ead7ac; overflow-wrap: anywhere; }
+.almanac-fact dd small { display: block; font-size: 12px; line-height: 1.9; color: var(--almanac-muted); margin-top: 5px; }
+.almanac-directions { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 12px; }
+.almanac-directions .almanac-fact { text-align: center; padding: 18px 12px; }
+.almanac-directions dd { font-size: 21px; }
+.almanac-term-date { color: #d9c595; font-size: 16px; margin-top: 10px; line-height: 1.7; }
+.almanac-solar-terms { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.almanac-solar-terms h4 { font-size: 22px; line-height: 1.6; color: #f0d391; margin-top: 6px; }
+.almanac-solar-terms .almanac-box { padding: 20px; }
+.almanac-hours { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.almanac-hour { border: 1px solid #c9a96230; background: #17140fe8; border-radius: 11px; overflow: hidden; min-width: 0; }
+.almanac-hour-current { border-color: #e3c57cb0; box-shadow: 0 0 0 1px #e3c57c20; }
+.almanac-hour header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 15px 18px; background: #c9a9620b; border-bottom: 1px solid #c9a96220; }
+.almanac-hour h4 { font-size: 18px; line-height: 1.5; color: #eddfbf; }
+.almanac-hour header p { font-size: 12px; color: var(--almanac-muted); }
+.almanac-hour .almanac-luck { font-size: 12px; border-radius: 4px; padding: 4px 8px; color: #e3c57c; background: #b8924020; white-space: nowrap; }
+.almanac-hour .almanac-luck-unfavorable { color: #debca6; background: #a654371e; }
+.almanac-hour-body { padding: 15px 18px 18px; }
+.almanac-hour-facts { font-size: 12px; color: #c5b69b; line-height: 1.9; margin-bottom: 12px; }
+.almanac-hour-line { display: grid; grid-template-columns: 18px 1fr; gap: 8px; font-size: 13px; line-height: 1.9; margin-top: 7px; }
+.almanac-hour-line dt { color: #e3c57c; }
+.almanac-hour-line dd { color: #d3c7b0; }
+.almanac-hour-line-avoid dt { color: #d9a88f; }
+.almanac-current-tag { font-size: 11px; color: #edcc7b; margin-left: 7px; font-family: 'PingFang SC',sans-serif; }
+.almanac-knowledge { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 28px; }
+.almanac-knowledge > div { padding: 16px 0; border-top: 1px solid #c9a96225; }
+.almanac-knowledge dt { font-size: 14px; color: #e5d3a8; margin-bottom: 7px; }
+.almanac-knowledge dd { font-size: 13px; line-height: 1.9; color: var(--almanac-muted); }
+.almanac-notes { margin-top: 30px; border-top: 1px solid #c9a96230; padding-top: 22px; font-size: 12px; line-height: 1.95; color: var(--almanac-muted); }
+.almanac-notes summary { min-height: 44px; cursor: pointer; display: flex; align-items: center; font-size: 14px; color: #ddc793; }
+.almanac-notes ul { list-style: disc; padding-left: 20px; }
+@media (max-width: 900px) { .almanac-hours { grid-template-columns: repeat(2,minmax(0,1fr)); } .almanac-directions { grid-template-columns: repeat(3,minmax(0,1fr)); } .almanac-date-card { grid-template-columns: 1fr 1.3fr; padding: 25px; gap: 20px; } .almanac-pillars { padding-left: 20px; gap: 8px; } }
+@media (max-width: 600px) { .almanac-wrap { padding: 26px 16px 44px; } .almanac-heading { display: block; } .almanac-update { text-align: left; display: flex; flex-wrap: wrap; align-items: center; gap: 0 15px; margin-top: 14px; padding-top: 0; } .almanac-update button { margin-top: 0; } .almanac-date-card { grid-template-columns: 1fr; gap: 20px; padding: 24px; } .almanac-pillars { border-left: 0; padding-left: 0; border-top: 1px solid #8a724c40; padding-top: 18px; } .almanac-pillar dd { font-size: 24px; } .almanac-two-col, .almanac-solar-terms, .almanac-hours { grid-template-columns: 1fr; } .almanac-facts { grid-template-columns: repeat(2,minmax(0,1fr)); } .almanac-directions { grid-template-columns: repeat(2,minmax(0,1fr)); } .almanac-knowledge { grid-template-columns: 1fr; } .almanac-section { margin-top: 28px; } .almanac-box { padding: 19px; } .almanac-fact { padding: 16px; } .almanac-intro { font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { .almanac-page *, .almanac-page *::before, .almanac-page *::after { scroll-behavior: auto !important; transition: none !important; } }

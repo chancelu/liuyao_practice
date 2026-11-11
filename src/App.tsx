@@ -1,5 +1,7 @@
 // 玄学教学研习工作流：六爻 / 八字 双模块 —— 墨色鎏金品牌外壳
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { KeyboardEvent } from 'react';
+import { AlmanacApp } from './components/almanac/AlmanacApp';
 import { LiuyaoApp } from './components/liuyao/LiuyaoApp';
 import { BaziApp } from './components/bazi/BaziApp';
 import { QimenApp } from './components/qimen/QimenApp';
@@ -11,6 +13,7 @@ const TABS = [
   { id: 'bazi', label: '八字', sub: '子平典籍', desc: '四柱十神 · 旺衰格局' },
   { id: 'qimen', label: '奇门', sub: '转盘遁甲', desc: '九宫三奇 · 值符值使' },
   { id: 'meihua', label: '梅花', sub: '先天易数', desc: '体用生克 · 万物类象' },
+  { id: 'almanac', label: '每日黄历', sub: '今日详历', desc: '北京时间 · 每日更新' },
 ] as const;
 
 type TabId = (typeof TABS)[number]['id'];
@@ -48,9 +51,27 @@ function Ornament({ className = '' }: { className?: string }) {
   );
 }
 
+function tabFromHash(): TabId {
+  return TABS.find(item => `#${item.id}` === location.hash)?.id ?? 'liuyao';
+}
+
 export default function App() {
-  const [tab, setTabRaw] = useState<TabId>(() => (location.hash === '#bazi' ? 'bazi' : location.hash === '#qimen' ? 'qimen' : location.hash === '#meihua' ? 'meihua' : 'liuyao'));
-  const setTab = (t: TabId) => { setTabRaw(t); location.hash = `#${t}`; };
+  const [tab, setTabRaw] = useState<TabId>(tabFromHash);
+  const setTab = (t: TabId) => { setTabRaw(t); window.location.assign(`#${t}`); };
+  useEffect(() => {
+    const sync = () => setTabRaw(tabFromHash());
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, []);
+  const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const next = event.key === 'ArrowRight' ? (index + 1) % TABS.length
+      : event.key === 'ArrowLeft' ? (index + TABS.length - 1) % TABS.length
+        : event.key === 'Home' ? 0 : event.key === 'End' ? TABS.length - 1 : -1;
+    if (next < 0) return;
+    event.preventDefault();
+    setTab(TABS[next].id);
+    document.getElementById(`pro-tab-${TABS[next].id}`)?.focus();
+  };
 
   return (
     <div className="min-h-screen lg:h-screen lg:flex lg:flex-col text-[#e8e1cd]" style={{ fontFamily: '"PingFang SC","Songti SC",serif' }}>
@@ -64,7 +85,7 @@ export default function App() {
             <BrandMark />
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-xl md:text-[22px] font-bold tracking-[0.28em] text-[#ecdfc0]"
+                <h1 className="text-[17px] font-bold tracking-[0.1em] text-[#ecdfc0] sm:text-xl sm:tracking-[0.28em] md:text-[22px]"
                   style={{ fontFamily: SERIF, textShadow: '0 0 28px rgba(201,169,98,0.35)' }}>
                   玄学教学研习工作流
                 </h1>
@@ -79,23 +100,30 @@ export default function App() {
           </div>
 
           {/* Tab 切换 + 设置 */}
-          <div className="flex items-center gap-3">
-            <div className="flex gap-0.5 rounded-full border border-[#c9a962]/25 bg-[#17140f]/80 p-1">
-              {TABS.map((t) => {
+          <div className="flex w-full min-w-0 items-center gap-2 xl:w-auto">
+            <div role="tablist" aria-label="专业版功能" className="grid min-w-0 flex-1 grid-cols-5 gap-0.5 rounded-2xl border border-[#c9a962]/25 bg-[#17140f]/80 p-1 sm:flex xl:rounded-full">
+              {TABS.map((t, index) => {
                 const active = tab === t.id;
                 return (
                   <button
                     key={t.id}
+                    id={`pro-tab-${t.id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    aria-controls={`pro-panel-${t.id}`}
+                    tabIndex={active ? 0 : -1}
+                    onKeyDown={event => onTabKeyDown(event, index)}
                     onClick={() => setTab(t.id)}
-                    className={`px-5 py-2 rounded-full transition-all duration-300 ${
+                    className={`min-h-11 min-w-0 shrink-0 rounded-full px-1 py-2 transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#edcc7b] sm:px-4 ${
                       active
                         ? 'bg-gradient-to-b from-[#e3c98a] to-[#b08d48] text-[#1a1408] shadow-[0_2px_18px_rgba(201,169,98,0.4)]'
                         : 'text-[#b0a78c] hover:text-[#ecdfc0]'
                     }`}
                   >
-                    <span className="flex items-baseline gap-1.5">
-                      <span className="text-sm font-bold tracking-[0.2em]" style={{ fontFamily: SERIF }}>{t.label}</span>
-                      <span className={`text-[10px] tracking-wider ${active ? 'text-[#4a3a16]' : 'text-[#6f6a58]'}`}>{t.sub}</span>
+                    <span className="flex items-baseline justify-center gap-1.5 whitespace-nowrap">
+                      <span className="text-xs font-bold sm:text-sm sm:tracking-[0.2em]" style={{ fontFamily: SERIF }}>{t.label}</span>
+                      <span className={`hidden text-[10px] tracking-wider sm:inline ${active ? 'text-[#4a3a16]' : 'text-[#a69a7d]'}`}>{t.sub}</span>
                     </span>
                   </button>
                 );
@@ -106,11 +134,12 @@ export default function App() {
         </div>
       </header>
 
-      {/* 四个 Tab 都挂载以保持各自状态，仅切换显示 */}
-      <div className={tab === 'liuyao' ? 'contents' : 'hidden'}><LiuyaoApp /></div>
-      <div className={tab === 'bazi' ? 'contents' : 'hidden'}><BaziApp /></div>
-      <div className={tab === 'qimen' ? 'contents' : 'hidden'}><QimenApp /></div>
-      <div className={tab === 'meihua' ? 'contents' : 'hidden'}><MeihuaApp /></div>
+      {/* Existing tools stay mounted: changing tabs never clears study inputs. */}
+      <div id="pro-panel-liuyao" role="tabpanel" aria-labelledby="pro-tab-liuyao" hidden={tab !== 'liuyao'} className={tab === 'liuyao' ? 'contents' : 'hidden'}><LiuyaoApp /></div>
+      <div id="pro-panel-bazi" role="tabpanel" aria-labelledby="pro-tab-bazi" hidden={tab !== 'bazi'} className={tab === 'bazi' ? 'contents' : 'hidden'}><BaziApp /></div>
+      <div id="pro-panel-qimen" role="tabpanel" aria-labelledby="pro-tab-qimen" hidden={tab !== 'qimen'} className={tab === 'qimen' ? 'contents' : 'hidden'}><QimenApp /></div>
+      <div id="pro-panel-meihua" role="tabpanel" aria-labelledby="pro-tab-meihua" hidden={tab !== 'meihua'} className={tab === 'meihua' ? 'contents' : 'hidden'}><MeihuaApp /></div>
+      <div id="pro-panel-almanac" role="tabpanel" aria-labelledby="pro-tab-almanac" hidden={tab !== 'almanac'} className={tab === 'almanac' ? 'contents' : 'hidden'}><AlmanacApp active={tab === 'almanac'} /></div>
     </div>
   );
 }
