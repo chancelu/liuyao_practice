@@ -1,6 +1,6 @@
 // 语言上下文：默认中文，可切英文；选择记在本机（localStorage），并同步 <html lang> 与文档标题。
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { APP_TITLES } from '../../landings/overview';
+import { APP_TITLES } from '../../landings/titles';
 import { browserLangEnv, createLangController, type LangController } from './controller';
 import { DEFAULT_LANG, HTML_LANG, type Lang } from './lang';
 import { STRINGS, type StringKey } from './strings';

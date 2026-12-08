@@ -108,6 +108,16 @@ export default defineConfig(({ mode }) => {
     // 兼容较老浏览器（Vite 7 默认仅支持 baseline-widely-available，旧内核会整页蓝屏）
     build: {
       target: ['es2018', 'chrome87', 'edge88', 'firefox78', 'safari14'],
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return;
+            if (/[\\/]node_modules[\\/](react|react-dom|scheduler|react-router)[\\/]/.test(id)) return 'vendor-react';
+            if (/[\\/]node_modules[\\/]lunar-javascript[\\/]/.test(id)) return 'vendor-lunar';
+            if (/[\\/]node_modules[\\/](lucide-react|@radix-ui)[\\/]/.test(id)) return 'vendor-ui';
+          },
+        },
+      },
     },
     server: {
       port: 3000,

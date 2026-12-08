@@ -1,11 +1,12 @@
 // 总览落地页（中文）：单独成文件，应用内「关于专业版」面板只需这一份，不必把五个模块的文案打进应用包。
 import type { LandingPage } from './types';
+import { APP_TITLES } from './titles';
 
 export const overviewZh: LandingPage = {
 
     slug: 'overview',
     seo: {
-      title: '专业版 Pro · 六爻八字奇门梅花黄历研习工作流 | Yarrow',
+      title: APP_TITLES.zh,
       description:
         'Yarrow 专业版：六爻九步、八字十三步、奇门十一、梅花十步研习工作流与每日黄历。经典区引典籍原文、实战区录各派用法，附截图识别、应验复盘本与 AI 助教。免费、免登录。',
     },

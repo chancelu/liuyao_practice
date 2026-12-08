@@ -184,3 +184,29 @@ export function liuQinOf(palaceElem: Element5, branchElem: Element5): LiuQin {
     default: return '兄弟';           // 比和者
   }
 }
+
+/** 干支合法性校验：必须是六十甲子组合（阴阳相配） */
+export function gzValid(gz: string): boolean {
+  if (gz.length !== 2) return false;
+  const s = STEMS.indexOf(gz[0] as never);
+  const b = BRANCHES.indexOf(gz[1] as never);
+  return s >= 0 && b >= 0 && s % 2 === b % 2;
+}
+
+/** 干支在六十甲子中的序号（0–59） */
+export function gzIndexOf(stem: string, branch: string): number {
+  const s = STEMS.indexOf(stem as never);
+  const b = BRANCHES.indexOf(branch as never);
+  for (let i = 0; i < 60; i++) if (i % 10 === s && i % 12 === b) return i;
+  return 0;
+}
+
+/** 摇卦结果：6=老阴(交) 7=少阳(单) 8=少阴(拆) 9=老阳(重) */
+export type YaoValue = 6 | 7 | 8 | 9;
+
+export const YAO_META: Record<YaoValue, { name: string; coin: string; mark: string; yang: boolean; moving: boolean; desc: string }> = {
+  7: { name: '少阳', coin: '一背二字（单）', mark: '●', yang: true, moving: false, desc: '静爻·阳' },
+  8: { name: '少阴', coin: '两背一字（拆）', mark: '●●', yang: false, moving: false, desc: '静爻·阴' },
+  9: { name: '老阳', coin: '三背零字（重）', mark: 'O', yang: true, moving: true, desc: '动爻·阳变阴' },
+  6: { name: '老阴', coin: '三字零背（交）', mark: 'X', yang: false, moving: true, desc: '动爻·阴变阳' },
+};

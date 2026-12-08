@@ -1,7 +1,8 @@
 // 八字排盘引擎 —— 排四柱、定十神、地势自坐、神煞胎元、三因子旺衰、排大运
 // 体系依据：《千里命稿》《四柱预测学》排盘法；《渊海子平》十神六亲；
 // 《滴天髓》旺衰喜忌；《子平真诠》月令格局；《三命通会》纳音神煞
-import { STEMS, BRANCHES, STEM_ELEMENT, BRANCH_ELEMENT, SHENG, KE, SEASON_WANG, xunKong } from '../liuyao/constants.js';
+import { BRANCHES, STEM_ELEMENT, BRANCH_ELEMENT, SHENG, KE, SEASON_WANG, xunKong, gzValid, gzIndexOf } from '../liuyao/constants.js';
+export { gzValid, gzIndexOf };
 import type { Element5 } from '../liuyao/constants.js';
 import { computeGanZhi, jiaziOf, nearbyJie } from '../liuyao/calendar.js';
 import type { GanZhi } from '../liuyao/calendar.js';
@@ -39,13 +40,6 @@ const NAYIN = [
   '山下火', '平地木', '壁上土', '金箔金', '覆灯火', '天河水', '大驿土', '钗钏金',
   '桑柘木', '大溪水', '沙中土', '天上火', '石榴木', '大海水',
 ];
-
-export function gzIndexOf(stem: string, branch: string): number {
-  const s = STEMS.indexOf(stem as never);
-  const b = BRANCHES.indexOf(branch as never);
-  for (let i = 0; i < 60; i++) if (i % 10 === s && i % 12 === b) return i;
-  return 0;
-}
 
 // ============ 十二长生（阳干顺行、阴干逆行） ============
 const CS12 = ['长生', '沐浴', '冠带', '临官', '帝旺', '衰', '病', '死', '墓', '绝', '胎', '养'] as const;
@@ -495,14 +489,6 @@ function analyzeStrength(
 }
 
 // ============ 排盘主函数 ============
-/** 干支合法性校验：必须是六十甲子组合（阴阳相配） */
-export function gzValid(gz: string): boolean {
-  if (gz.length !== 2) return false;
-  const s = STEMS.indexOf(gz[0] as never);
-  const b = BRANCHES.indexOf(gz[1] as never);
-  return s >= 0 && b >= 0 && s % 2 === b % 2;
-}
-
 /** 年柱干支对应的候选出生年（1901–2099，干支直排时供选填） */
 export function yearCandidates(yearGz: string): number[] {
   const idx = gzIndexOf(yearGz[0], yearGz[1]);

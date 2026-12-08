@@ -1,10 +1,9 @@
 // 转盘奇门排盘引擎 —— 经典时家转盘（拆补法定局，教学简化）
 // 依据：《烟波钓叟歌》定局歌诀；《遁甲演义》《奇门遁甲统宗》排盘法；张志春《神奇之门》转盘操作步骤
 // 流程：排四柱 → 定局（节气三元+阴阳遁）→ 布地盘三奇六仪 → 定值符值使 → 转天盘 → 布八门 → 布八神 → 标注格局
-import { STEMS, BRANCHES, STEM_ELEMENT, KE } from '../liuyao/constants.js';
+import { STEMS, BRANCHES, STEM_ELEMENT, KE, gzIndexOf } from '../liuyao/constants.js';
 import { computeGanZhi } from '../liuyao/calendar.js';
 import type { GanZhi } from '../liuyao/calendar.js';
-import { gzIndexOf } from '../bazi/engine.js';
 import {
   PALACE, RING, FLY_ORDER, YIQI_ORDER, STAR_RING, GATE_RING, GODS_YANG,
   GATE_OF, JU_SHU, yuanOfDay, xunshouYi, JIXING, RUMU, isMenPo,

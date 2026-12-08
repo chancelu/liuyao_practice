@@ -1,11 +1,12 @@
 // Overview landing page (English). Kept in its own file so the in-app "About Pro" panel does not pull the five module pages into the app bundle.
 import type { LandingPage } from './types';
+import { APP_TITLES } from './titles';
 
 export const overviewEn: LandingPage = {
 
     slug: 'overview',
     seo: {
-      title: 'Yarrow Pro — Liuyao, BaZi, Qi Men, Mei Hua and Almanac',
+      title: APP_TITLES.en,
       description:
         'Yarrow Pro: nine-step Liuyao, thirteen-step BaZi, eleven-step Qi Men and ten-step Mei Hua study workflows, plus a daily Chinese almanac. Free, no login.',
     },

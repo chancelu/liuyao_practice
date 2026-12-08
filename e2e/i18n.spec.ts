@@ -101,7 +101,7 @@ test('overview copy is readable without JavaScript', async ({ browser }) => {
   await expect(page.locator('#pro-landing')).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: '传统术数研习工作流：六爻、八字、奇门、梅花与每日黄历' })).toBeVisible();
   await expect(page.getByRole('link', { name: '打开专业版' }).first()).toBeVisible();
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://www.yarrow.life/pro/');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://www.yarrow.life/pro');
   await context.close();
 });
 

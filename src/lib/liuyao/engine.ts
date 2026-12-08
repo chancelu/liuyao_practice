@@ -5,21 +5,15 @@ import {
   NAJIA, PALACES, SHI_BY_SEQ, LIUSHEN_ORDER, LIUSHEN_START, LIUSHEN_ELEMENT,
   isChong, isHe, xunKong, changshengState, SEASON_WANG,
   JIN_SHEN, TUI_SHEN, MUKU, liuQinOf, elemRelation, KE, SHENG,
+  YAO_META,
 } from './constants';
-import type { Element5, LiuQin } from './constants';
+import type { Element5, LiuQin, YaoValue } from './constants';
 import type { GanZhi } from './calendar';
 import { HEXAGRAMS_64 } from '../../data/hexagrams64';
 import type { HexagramInfo } from '../../data/hexagrams64';
 
-/** 摇卦结果：6=老阴(交) 7=少阳(单) 8=少阴(拆) 9=老阳(重) */
-export type YaoValue = 6 | 7 | 8 | 9;
-
-export const YAO_META: Record<YaoValue, { name: string; coin: string; mark: string; yang: boolean; moving: boolean; desc: string }> = {
-  7: { name: '少阳', coin: '一背二字（单）', mark: '●', yang: true, moving: false, desc: '静爻·阳' },
-  8: { name: '少阴', coin: '两背一字（拆）', mark: '●●', yang: false, moving: false, desc: '静爻·阴' },
-  9: { name: '老阳', coin: '三背零字（重）', mark: 'O', yang: true, moving: true, desc: '动爻·阳变阴' },
-  6: { name: '老阴', coin: '三字零背（交）', mark: 'X', yang: false, moving: true, desc: '动爻·阴变阳' },
-};
+export { YAO_META };
+export type { YaoValue };
 
 export interface LineInfo {
   pos: number;           // 1-6 初到上

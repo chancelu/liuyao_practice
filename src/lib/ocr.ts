@@ -2,9 +2,8 @@
 // 定位：无网 / 未配 Key 时兜底。只能读「文字版式」的截图（干支文字、少阳少阴标注），
 // 读不了纯图形爻画；结果一律进确认弹窗人工核对。
 import { createWorker, OEM, PSM, type Worker } from 'tesseract.js';
-import { STEMS, BRANCHES } from './liuyao/constants';
-import { gzValid } from './bazi/engine';
-import type { YaoValue } from './liuyao/engine';
+import { STEMS, BRANCHES, gzValid } from './liuyao/constants';
+import type { YaoValue } from './liuyao/constants';
 import type { LiuyaoOcr, BaziOcr } from './vision';
 
 let workerPromise: Promise<Worker> | null = null;

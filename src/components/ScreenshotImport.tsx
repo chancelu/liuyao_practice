@@ -2,11 +2,9 @@
 // 双引擎：在线·AI 视觉（默认，能读图形爻画/模糊图）｜ 离线·本机 OCR（Tesseract WASM，断网/未配模型兜底，仅文字版式）
 import { useRef, useState } from 'react';
 import { preprocessImage, recognizeLiuyao, recognizeBazi } from '../lib/vision';
-import { ocrImage, parseLiuyaoText, parseBaziText } from '../lib/ocr';
 import type { LiuyaoOcr, BaziOcr } from '../lib/vision';
-import { YAO_META } from '../lib/liuyao/engine';
-import type { YaoValue } from '../lib/liuyao/engine';
-import { STEMS, BRANCHES } from '../lib/liuyao/constants';
+import { STEMS, BRANCHES, YAO_META } from '../lib/liuyao/constants';
+import type { YaoValue } from '../lib/liuyao/constants';
 import { YaoStroke } from './liuyao/YaoStroke';
 import { openTutorSettings } from './liuyao/TutorChat';
 import { ImageUp, Loader2, X, AlertTriangle } from 'lucide-react';
@@ -50,6 +48,7 @@ export function ScreenshotImport({ kind, onApplyLiuyao, onApplyBazi }: Props) {
         if (kind === 'liuyao') setLy(await recognizeLiuyao(dataUrl));
         else setBz(await recognizeBazi(dataUrl));
       } else {
+        const { ocrImage, parseLiuyaoText, parseBaziText } = await import('../lib/ocr');
         const text = await ocrImage(dataUrl, (pct, stage) => setProgress(`${stage} ${pct}%`));
         if (kind === 'liuyao') setLy(parseLiuyaoText(text));
         else setBz(parseBaziText(text));

@@ -1,8 +1,7 @@
 // 截图识别（在线版）：Canvas 预处理（放大/灰度/对比度拉伸）+ AI 视觉理解 → 结构化结果
 // 识别结果不上屏直接生效——一律经确认弹窗人工核对后才填入盘面
-import { STEMS, BRANCHES } from './liuyao/constants';
-import type { YaoValue } from './liuyao/engine';
-import { gzValid } from './bazi/engine';
+import { STEMS, BRANCHES, gzValid } from './liuyao/constants';
+import type { YaoValue } from './liuyao/constants';
 import { getTutorConfig, DEFAULT_ENDPOINT, DEFAULT_MODEL } from '../components/liuyao/TutorChat';
 
 // —— 图像预处理：放大到长边约 2000px + 灰度 + 2% 裁剪对比度拉伸 ——

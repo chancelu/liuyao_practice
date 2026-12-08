@@ -10,6 +10,7 @@ const zh = {
   'shell.about': '关于专业版',
   'shell.aboutHint': '展开：专业版是什么、各模块入口与常见问题',
   'shell.aboutClose': '收起',
+  'shell.loading': '正在载入模块…',
   // —— 导航（五个模块） ——
   'tab.liuyao.label': '六爻',
   'tab.liuyao.sub': '纳甲四卷',
@@ -158,6 +159,7 @@ const en: Record<StringKey, string> = {
   'shell.about': 'About Pro',
   'shell.aboutHint': 'Open: what Pro is, links to each module and common questions',
   'shell.aboutClose': 'Close',
+  'shell.loading': 'Loading module…',
   // —— navigation ——
   'tab.liuyao.label': 'Liuyao',
   'tab.liuyao.sub': 'Najia',

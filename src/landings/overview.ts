@@ -4,11 +4,6 @@ import type { Lang } from '../lib/i18n/lang';
 import type { LandingPage } from './types';
 import { overviewZh } from './overview-zh';
 import { overviewEn } from './overview-en';
+export { APP_TITLES } from './titles';
 
 export const OVERVIEW_PAGE: Record<Lang, LandingPage> = { zh: overviewZh, en: overviewEn };
-
-/** 应用外壳（/pro/）在两种语言下的文档标题：与总览落地页 <title> 一致（tests/landings.test.ts 校验） */
-export const APP_TITLES: Record<Lang, string> = {
-  zh: overviewZh.seo.title,
-  en: overviewEn.seo.title,
-};

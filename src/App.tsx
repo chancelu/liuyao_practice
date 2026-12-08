@@ -1,15 +1,16 @@
-// 玄学教学研习工作流：六爻 / 八字 双模块 —— 墨色鎏金品牌外壳
-import { useEffect, useState } from 'react';
+// 玄学教学研习工作流：六爻 / 八字 / 奇门 / 梅花 / 黄历 —— 墨色鎏金品牌外壳
+import { Suspense, lazy, useEffect, useState } from 'react';
 import type { KeyboardEvent } from 'react';
-import { AlmanacApp } from './components/almanac/AlmanacApp';
-import { LiuyaoApp } from './components/liuyao/LiuyaoApp';
-import { BaziApp } from './components/bazi/BaziApp';
-import { QimenApp } from './components/qimen/QimenApp';
-import { MeihuaApp } from './components/meihua/MeihuaApp';
 import { TutorSettings } from './components/SettingsKey';
 import { AboutPro } from './components/AboutPro';
 import { LangToggle, useI18n } from './lib/i18n';
 import type { StringKey } from './lib/i18n/strings';
+
+const LiuyaoApp = lazy(() => import('./components/liuyao/LiuyaoApp').then((m) => ({ default: m.LiuyaoApp })));
+const BaziApp = lazy(() => import('./components/bazi/BaziApp').then((m) => ({ default: m.BaziApp })));
+const QimenApp = lazy(() => import('./components/qimen/QimenApp').then((m) => ({ default: m.QimenApp })));
+const MeihuaApp = lazy(() => import('./components/meihua/MeihuaApp').then((m) => ({ default: m.MeihuaApp })));
+const AlmanacApp = lazy(() => import('./components/almanac/AlmanacApp').then((m) => ({ default: m.AlmanacApp })));
 
 const TABS = [
   { id: 'liuyao' },
@@ -54,6 +55,21 @@ function Ornament({ className = '' }: { className?: string }) {
   );
 }
 
+/** 懒加载占位：墨色鎏金细环，避免首屏或切页时出现布局抖动 */
+function ModuleFallback({ label }: { label: string }) {
+  return (
+    <div
+      aria-busy="true"
+      className="flex min-h-[60vh] flex-1 flex-col items-center justify-center gap-3 bg-[#0f0d09]/40 text-[#c9a962]"
+    >
+      <span className="h-6 w-6 animate-spin rounded-full border-2 border-[#c9a962]/25 border-t-[#c9a962]" aria-hidden />
+      <span className="text-xs tracking-[0.2em] text-[#b0a78c]" style={{ fontFamily: SERIF }}>
+        {label}
+      </span>
+    </div>
+  );
+}
+
 function tabFromHash(): TabId {
   return TABS.find(item => `#${item.id}` === location.hash)?.id ?? 'liuyao';
 }
@@ -61,9 +77,14 @@ function tabFromHash(): TabId {
 export default function App() {
   const { lang, t } = useI18n();
   const [tab, setTabRaw] = useState<TabId>(tabFromHash);
-  const setTab = (t: TabId) => { setTabRaw(t); window.location.assign(`#${t}`); };
+  const [mountedTabs, setMountedTabs] = useState<Set<TabId>>(() => new Set([tabFromHash()]));
+  const activateTab = (next: TabId) => {
+    setTabRaw(next);
+    setMountedTabs((prev) => (prev.has(next) ? prev : new Set(prev).add(next)));
+  };
+  const setTab = (next: TabId) => { activateTab(next); window.location.assign(`#${next}`); };
   useEffect(() => {
-    const sync = () => setTabRaw(tabFromHash());
+    const sync = () => activateTab(tabFromHash());
     window.addEventListener('hashchange', sync);
     return () => window.removeEventListener('hashchange', sync);
   }, []);
@@ -145,12 +166,22 @@ export default function App() {
         </div>
       </header>
 
-      {/* Existing tools stay mounted: changing tabs never clears study inputs. */}
-      <div id="pro-panel-liuyao" role="tabpanel" aria-labelledby="pro-tab-liuyao" hidden={tab !== 'liuyao'} className={tab === 'liuyao' ? 'contents' : 'hidden'}><LiuyaoApp /></div>
-      <div id="pro-panel-bazi" role="tabpanel" aria-labelledby="pro-tab-bazi" hidden={tab !== 'bazi'} className={tab === 'bazi' ? 'contents' : 'hidden'}><BaziApp /></div>
-      <div id="pro-panel-qimen" role="tabpanel" aria-labelledby="pro-tab-qimen" hidden={tab !== 'qimen'} className={tab === 'qimen' ? 'contents' : 'hidden'}><QimenApp /></div>
-      <div id="pro-panel-meihua" role="tabpanel" aria-labelledby="pro-tab-meihua" hidden={tab !== 'meihua'} className={tab === 'meihua' ? 'contents' : 'hidden'}><MeihuaApp /></div>
-      <div id="pro-panel-almanac" role="tabpanel" aria-labelledby="pro-tab-almanac" hidden={tab !== 'almanac'} className={tab === 'almanac' ? 'contents' : 'hidden'}><AlmanacApp active={tab === 'almanac'} /></div>
+      {/* Existing tools stay mounted once visited: changing tabs never clears study inputs. */}
+      <div id="pro-panel-liuyao" role="tabpanel" aria-labelledby="pro-tab-liuyao" hidden={tab !== 'liuyao'} className={tab === 'liuyao' ? 'contents' : 'hidden'}>
+        {mountedTabs.has('liuyao') && <Suspense fallback={<ModuleFallback label={t('shell.loading')} />}><LiuyaoApp /></Suspense>}
+      </div>
+      <div id="pro-panel-bazi" role="tabpanel" aria-labelledby="pro-tab-bazi" hidden={tab !== 'bazi'} className={tab === 'bazi' ? 'contents' : 'hidden'}>
+        {mountedTabs.has('bazi') && <Suspense fallback={<ModuleFallback label={t('shell.loading')} />}><BaziApp /></Suspense>}
+      </div>
+      <div id="pro-panel-qimen" role="tabpanel" aria-labelledby="pro-tab-qimen" hidden={tab !== 'qimen'} className={tab === 'qimen' ? 'contents' : 'hidden'}>
+        {mountedTabs.has('qimen') && <Suspense fallback={<ModuleFallback label={t('shell.loading')} />}><QimenApp /></Suspense>}
+      </div>
+      <div id="pro-panel-meihua" role="tabpanel" aria-labelledby="pro-tab-meihua" hidden={tab !== 'meihua'} className={tab === 'meihua' ? 'contents' : 'hidden'}>
+        {mountedTabs.has('meihua') && <Suspense fallback={<ModuleFallback label={t('shell.loading')} />}><MeihuaApp /></Suspense>}
+      </div>
+      <div id="pro-panel-almanac" role="tabpanel" aria-labelledby="pro-tab-almanac" hidden={tab !== 'almanac'} className={tab === 'almanac' ? 'contents' : 'hidden'}>
+        {mountedTabs.has('almanac') && <Suspense fallback={<ModuleFallback label={t('shell.loading')} />}><AlmanacApp active={tab === 'almanac'} /></Suspense>}
+      </div>
     </div>
   );
 }
