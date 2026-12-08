@@ -58,9 +58,9 @@ function proLandingsBuild(): Plugin {
   };
 }
 
-/** 需要补尾斜杠才能命中目录索引的落地页路径（不含 /pro/ 本身） */
+/** 需要补尾斜杠才能命中目录索引的落地页路径（不含 /pro 本身） */
 const INDEXED_PATHS = new Set(
-  LANDING_SLUGS.flatMap((slug) => [landingPath(slug, 'zh'), landingPath(slug, 'en')]).filter((p) => p !== '/pro/'),
+  LANDING_SLUGS.flatMap((slug) => [landingPath(slug, 'zh'), landingPath(slug, 'en')]).filter((p) => p !== '/pro'),
 );
 
 /**

@@ -13,10 +13,10 @@ export type LandingSlug = (typeof LANDING_SLUGS)[number];
 export const MODULE_SLUGS = ['liuyao', 'bazi', 'qimen', 'meihua', 'almanac'] as const;
 export type ModuleSlug = (typeof MODULE_SLUGS)[number];
 
-/** 落地页站内路径（中文 /pro/liuyao；英文 /pro/en/liuyao；总览为 /pro/ 与 /pro/en） */
+/** 落地页站内路径（中文 /pro、/pro/<slug>；英文 /pro/en、/pro/en/<slug>；主站 Next.js 去尾斜杠） */
 export function landingPath(slug: LandingSlug, lang: Lang): string {
   const tail = slug === 'overview' ? '' : `/${slug}`;
-  return lang === 'en' ? `${PRO_BASE}/en${tail}` : `${PRO_BASE}${tail || '/'}`;
+  return lang === 'en' ? `${PRO_BASE}/en${tail}` : `${PRO_BASE}${tail}`;
 }
 
 /** 落地页绝对地址（canonical / hreflang / og:url 用） */

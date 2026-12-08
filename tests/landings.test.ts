@@ -40,7 +40,7 @@ const jsonLdBlocks = (html: string): unknown[] =>
 
 describe('landing page URLs', () => {
   it('puts Chinese at /pro/<slug> and English at /pro/en/<slug>', () => {
-    expect(landingPath('overview', 'zh')).toBe('/pro/');
+    expect(landingPath('overview', 'zh')).toBe('/pro');
     expect(landingPath('overview', 'en')).toBe('/pro/en');
     expect(landingPath('qimen', 'zh')).toBe('/pro/qimen');
     expect(landingPath('qimen', 'en')).toBe('/pro/en/qimen');
@@ -276,10 +276,10 @@ describe('app shell overview (/pro/)', () => {
   it('replaces the head block with the overview SEO tags', () => {
     expect(out).not.toContain('<title>old</title>');
     expect(out).toContain(`<title>${LANDING_PAGES.overview.zh.seo.title}</title>`);
-    expect(out).toContain('<link rel="canonical" href="https://www.yarrow.life/pro/" />');
+    expect(out).toContain('<link rel="canonical" href="https://www.yarrow.life/pro" />');
     expect(out).toContain('<link rel="alternate" hreflang="en" href="https://www.yarrow.life/pro/en" />');
-    expect(out).toContain('<link rel="alternate" hreflang="zh-CN" href="https://www.yarrow.life/pro/" />');
-    expect(out).toContain('<link rel="alternate" hreflang="x-default" href="https://www.yarrow.life/pro/" />');
+    expect(out).toContain('<link rel="alternate" hreflang="zh-CN" href="https://www.yarrow.life/pro" />');
+    expect(out).toContain('<link rel="alternate" hreflang="x-default" href="https://www.yarrow.life/pro" />');
     expect(jsonLdBlocks(out).map((b) => (b as { '@type': string })['@type'])).toEqual(['SoftwareApplication', 'FAQPage']);
     // 应用自己的脚本与挂载点原样保留
     expect(out).toContain('<script type="module" crossorigin src="/pro/assets/index-abc.js"></script>');
@@ -312,7 +312,7 @@ describe('sitemap', () => {  it('lists all twelve indexable URLs with alternates
     expect([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])).toEqual(
       COMBOS.map(({ slug, lang }) => landingUrl(slug, lang)),
     );
-    expect(sitemap).toContain('<xhtml:link rel="alternate" hreflang="x-default" href="https://www.yarrow.life/pro/" />');
+    expect(sitemap).toContain('<xhtml:link rel="alternate" hreflang="x-default" href="https://www.yarrow.life/pro" />');
   });
 });
 
