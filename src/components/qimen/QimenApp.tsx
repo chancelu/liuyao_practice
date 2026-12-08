@@ -14,6 +14,9 @@ import { StepZones } from '../StepZones';
 import { StepAsk, TutorPanel, AiVerdict, classifyQuestion } from '../liuyao/TutorChat';
 import { SolarTimeInput, type PlaceSel } from '../geo/SolarTimeInput';
 import { Notebook } from '../Notebook';
+import { useI18n } from '../../lib/i18n';
+import { fmt } from '../../lib/i18n/strings';
+import type { Lang } from '../../lib/i18n/lang';
 import type { NoteRecord, QimenPayload } from '../../lib/notebook';
 import { cityAt } from '../../lib/geo/cities';
 import { solarCorrection, dateTimeOf } from '../../lib/geo/solarTime';
@@ -45,19 +48,34 @@ function Teach({ title, children }: { title: string; children: React.ReactNode }
 }
 
 interface StepDef { no: number; title: string; subtitle: string }
-const STEPS: StepDef[] = [
-  { no: 1, title: '定局', subtitle: '节气三元 · 阴阳遁 · 局数' },
-  { no: 2, title: '布地盘', subtitle: '三奇六仪 · 阳顺阴逆' },
-  { no: 3, title: '定值符值使', subtitle: '时柱旬首 · 六甲遁仪' },
-  { no: 4, title: '转天盘', subtitle: '值符加时干 · 九星转宫' },
-  { no: 5, title: '布八门', subtitle: '值使随时支 · 门迫' },
-  { no: 6, title: '布八神', subtitle: '值符随星 · 阳顺阴逆' },
-  { no: 7, title: '标注', subtitle: '空亡 · 马星 · 击刑 · 入墓' },
-  { no: 8, title: '取用神', subtitle: '日干人 · 时干事 · 专项取用' },
-  { no: 9, title: '看格局', subtitle: '吉凶格 · 伏反吟 · 五不遇时' },
-  { no: 10, title: '门派拓展', subtitle: '阴盘 · 飞盘 · 江湖法' },
-  { no: 11, title: '综合断局', subtitle: 'AI 完整解读 · 应期与决策' },
-];
+const STEPS: Record<Lang, StepDef[]> = {
+  zh: [
+    { no: 1, title: '定局', subtitle: '节气三元 · 阴阳遁 · 局数' },
+    { no: 2, title: '布地盘', subtitle: '三奇六仪 · 阳顺阴逆' },
+    { no: 3, title: '定值符值使', subtitle: '时柱旬首 · 六甲遁仪' },
+    { no: 4, title: '转天盘', subtitle: '值符加时干 · 九星转宫' },
+    { no: 5, title: '布八门', subtitle: '值使随时支 · 门迫' },
+    { no: 6, title: '布八神', subtitle: '值符随星 · 阳顺阴逆' },
+    { no: 7, title: '标注', subtitle: '空亡 · 马星 · 击刑 · 入墓' },
+    { no: 8, title: '取用神', subtitle: '日干人 · 时干事 · 专项取用' },
+    { no: 9, title: '看格局', subtitle: '吉凶格 · 伏反吟 · 五不遇时' },
+    { no: 10, title: '门派拓展', subtitle: '阴盘 · 飞盘 · 江湖法' },
+    { no: 11, title: '综合断局', subtitle: 'AI 完整解读 · 应期与决策' },
+  ],
+  en: [
+    { no: 1, title: 'Fix the chart', subtitle: 'Solar term, three periods, yin or yang direction, chart number' },
+    { no: 2, title: 'Lay the earth plate', subtitle: 'Three wonders and six yi, forward for yang and backward for yin' },
+    { no: 3, title: 'Find zhifu and zhishi', subtitle: 'Hour-pillar cycle head, the six jia hidden in the yi' },
+    { no: 4, title: 'Turn the heaven plate', subtitle: 'Zhifu joins the hour stem, the nine stars rotate' },
+    { no: 5, title: 'Place the eight gates', subtitle: 'Zhishi follows the hour branch, gate pressure' },
+    { no: 6, title: 'Place the eight spirits', subtitle: 'Zhifu follows its star, forward for yang and backward for yin' },
+    { no: 7, title: 'Mark the board', subtitle: 'Void, horse star, punishment, tomb entry' },
+    { no: 8, title: 'Choose the useful marker', subtitle: 'Day stem is the person, hour stem the matter, specific markers' },
+    { no: 9, title: 'Read the patterns', subtitle: 'Auspicious and inauspicious patterns, repetition and reversal, five-unmet hour' },
+    { no: 10, title: 'Other schools', subtitle: 'Yin plate, flying plate, folk methods' },
+    { no: 11, title: 'The full reading', subtitle: 'Complete AI reading, timing and decisions' },
+  ],
+};
 
 function StepCard({ step, open, onToggle, ask, children }: {
   step: StepDef; open: boolean; onToggle: () => void; ask: React.ReactNode; children: React.ReactNode;
@@ -144,6 +162,8 @@ const EIGHT_GATES_ROW = ['休门', '生门', '伤门', '杜门', '景门', '死�
 const EIGHT_GODS_ROW = ['值符', '螣蛇', '太阴', '六合', '勾陈', '朱雀', '九地', '九天'] as const;
 
 export function QimenApp() {
+  const { lang, t } = useI18n();
+  const steps = STEPS[lang];
   const [date, setDate] = useState(todayLocal());
   const [time, setTime] = useState(nowTime());
   const [place, setPlace] = useState<PlaceSel | null>(null); // 起局地点选填
@@ -204,7 +224,7 @@ export function QimenApp() {
     });
   const isOpen = (no: number) => openSteps.has(no);
   const askFor = (no: number) =>
-    chart ? <StepAsk stepNo={no} stepTitle={STEPS[no - 1].title} systemPrompt={buildQimenSystemPrompt(no)} guaContext={ctx} /> : null;
+    chart ? <StepAsk stepNo={no} stepTitle={steps[no - 1].title} systemPrompt={buildQimenSystemPrompt(no)} guaContext={ctx} /> : null;
   const zone = (no: number) => <StepZones knowledge={QIMEN_STEP_KNOWLEDGE[no]} />;
 
   /** 找某符号（门/星/天盘干/神）的落宫 */
@@ -236,7 +256,7 @@ export function QimenApp() {
     <main className="max-w-7xl mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-5 lg:flex-1 lg:min-h-0 lg:overflow-hidden w-full">
       {/* 左：起局输入 */}
       <aside className="panel p-4 lg:h-full lg:overflow-y-auto space-y-3">
-        <div className="section-head"><span className="num text-base">壹</span><span className="title">起局输入</span></div>
+        <div className="section-head"><span className="num text-base">{t('num.1')}</span><span className="title">{t('qimen.input')}</span></div>
 
         <SolarTimeInput
           date={date} setDate={setDate} time={time} setTime={setTime}
@@ -299,8 +319,8 @@ export function QimenApp() {
             <section className="panel p-4">
               <div className="flex items-baseline justify-between mb-3 flex-wrap gap-2">
                 <div className="section-head !mb-0">
-                  <span className="num text-base">贰</span>
-                  <span className="title">奇门盘 · {chart.dun}遁{chart.ju}局</span>
+                  <span className="num text-base">{t('num.2')}</span>
+                  <span className="title">{t('qimen.chart')} · {chart.dun}遁{chart.ju}局</span>
                 </div>
                 <div className="text-xs text-[#8d8670]">
                   {gz.year}年 {gz.month}月 {gz.day}日 {gz.hour}时 · {chart.jieqi} · 值符{chart.zhifuStar} 值使{chart.zhifuGate}
@@ -308,8 +328,8 @@ export function QimenApp() {
               </div>
               {question.trim() && (
                 <div className="mb-3 text-xs text-[#c8bd9c] bg-[#201a12] border border-[#32281a] rounded px-3 py-1.5">
-                  <b>所问：</b>{question.trim()}
-                  <span className="text-[#7d7663]">　·　类别：{catDef.label}</span>
+                  <b>{t('common.question')}</b>{question.trim()}
+                  <span className="text-[#7d7663]">　·　{t('common.category')}{catDef.label}</span>
                 </div>
               )}
               <PalaceBoard chart={chart} />
@@ -326,12 +346,12 @@ export function QimenApp() {
             </section>
 
             <section>
-              <div className="section-head !mb-1"><span className="num text-base">叁</span><span className="title">十一步研习工作流</span></div>
-              <p className="text-[10px] text-[#6f6a58] mb-3">每步三块内容：「这一步怎么推」绿色教学框 · 「经典区」典籍原文+白话解读 · 「实战区」门派用法与补充</p>
+              <div className="section-head !mb-1"><span className="num text-base">{t('num.3')}</span><span className="title">{t('qimen.workflow')}</span></div>
+              <p className="text-[10px] text-[#6f6a58] mb-3">{t('qimen.workflowHint')}</p>
 
               <div className="space-y-3">
                 {/* ① 定局 */}
-                <StepCard step={STEPS[0]} open={isOpen(1)} onToggle={() => toggle(1)} ask={askFor(1)}>
+                <StepCard step={steps[0]} open={isOpen(1)} onToggle={() => toggle(1)} ask={askFor(1)}>
                   <Teach title="这一步怎么定？">
                     <p>① 先定阴阳遁：<b>冬至后阳遁、夏至后阴遁</b>——本局在{chart.jieqi}节气，属<b>{chart.dun}遁</b>；</p>
                     <p>② 再定三元：看日支 {gz.dayBranch}——子午卯酉为上元、寅申巳亥为中元、辰戌丑未为下元，本局为<b>{chart.yuan}</b>（拆补法）；</p>
@@ -342,7 +362,7 @@ export function QimenApp() {
                 </StepCard>
 
                 {/* ② 布地盘 */}
-                <StepCard step={STEPS[1]} open={isOpen(2)} onToggle={() => toggle(2)} ask={askFor(2)}>
+                <StepCard step={steps[1]} open={isOpen(2)} onToggle={() => toggle(2)} ask={askFor(2)}>
                   <Teach title="这一步怎么布？">
                     <p>顺序永远是 <b>戊己庚辛壬癸丁丙乙</b>（六仪+三奇）。{chart.dun}遁{chart.ju}局：戊起{PALACE[chart.ju].name}，{chart.dun === '阳' ? '顺飞（宫数递增）' : '逆飞（宫数递减）'}布入九宫。</p>
                     <p>中五宫的干「{chart.palaces[4].diGan}」不参与转动，之后由天禽星寄坤二宫随身带走。</p>
@@ -353,7 +373,7 @@ export function QimenApp() {
                 </StepCard>
 
                 {/* ③ 定值符值使 */}
-                <StepCard step={STEPS[2]} open={isOpen(3)} onToggle={() => toggle(3)} ask={askFor(3)}>
+                <StepCard step={steps[2]} open={isOpen(3)} onToggle={() => toggle(3)} ask={askFor(3)}>
                   <Teach title="这一步怎么找？">
                     <p>① 时柱 <b>{gz.hour}</b> 属 <b>{chart.xun}旬</b>，旬首遁于 <b>{chart.xunYi}</b>（{QI_YI_LABEL[chart.xunYi]}）；</p>
                     <p>② 地盘「{chart.xunYi}」在 {PALACE[chart.zhifuSrcPalace].name}{chart.zhifuSrcPalace === 5 ? '（中五寄坤二宫）' : ''}；</p>
@@ -369,7 +389,7 @@ export function QimenApp() {
                 </StepCard>
 
                 {/* ④ 转天盘 */}
-                <StepCard step={STEPS[3]} open={isOpen(4)} onToggle={() => toggle(4)} ask={askFor(4)}>
+                <StepCard step={steps[3]} open={isOpen(4)} onToggle={() => toggle(4)} ask={askFor(4)}>
                   <Teach title="这一步怎么转？">
                     <p>值符星加时干：时干 <b>{gz.hour[0] === '甲' ? `甲（看旬首仪${chart.xunYi}）` : gz.hour[0]}</b> 在地盘 {PALACE[chart.zhifuDstPalace].name}，值符{chart.zhifuStar}携地盘干转到此宫。</p>
                     <p>{chart.starFuyin ? '本局九星未动——星伏吟：天时未开，主静守迟滞。' : chart.starFanyin ? '值符落到对冲宫——星反吟：主变动反复。' : '其余八星按转盘环形顺序同步转动，各带本宫地盘干作为天盘干。'}</p>
@@ -385,7 +405,7 @@ export function QimenApp() {
                 </StepCard>
 
                 {/* ⑤ 布八门 */}
-                <StepCard step={STEPS[4]} open={isOpen(5)} onToggle={() => toggle(5)} ask={askFor(5)}>
+                <StepCard step={steps[4]} open={isOpen(5)} onToggle={() => toggle(5)} ask={askFor(5)}>
                   <Teach title="这一步怎么排？">
                     <p>值使{chart.zhifuGate}从{PALACE[chart.zhifuSrcPalace].name}起{chart.xun[1]}时，{chart.dun === '阳' ? '顺' : '逆'}飞至{gz.hourBranch}时落宫；其余七门按「休生伤杜景死惊开」环形顺布。</p>
                     <p>{chart.gateFuyin ? '本局八门归本宫——门伏吟：主静、拖延。' : chart.gateFanyin ? '八门对冲——门反吟：主速变反复。' : ''}</p>
@@ -401,7 +421,7 @@ export function QimenApp() {
                 </StepCard>
 
                 {/* ⑥ 布八神 */}
-                <StepCard step={STEPS[5]} open={isOpen(6)} onToggle={() => toggle(6)} ask={askFor(6)}>
+                <StepCard step={steps[5]} open={isOpen(6)} onToggle={() => toggle(6)} ask={askFor(6)}>
                   <Teach title="这一步怎么布？">
                     <p>值符神永远跟着值符星走，落在 {PALACE[chart.zhifuDstPalace].name}；其余七神按{chart.dun === '阳' ? '顺时针' : '逆时针'}（{chart.dun}遁）依次排入转盘八宫。</p>
                   </Teach>
@@ -420,7 +440,7 @@ export function QimenApp() {
                 </StepCard>
 
                 {/* ⑦ 标注 */}
-                <StepCard step={STEPS[6]} open={isOpen(7)} onToggle={() => toggle(7)} ask={askFor(7)}>
+                <StepCard step={steps[6]} open={isOpen(7)} onToggle={() => toggle(7)} ask={askFor(7)}>
                   <Teach title="这一步看什么？">
                     <p>空亡=日柱旬空支所到之宫，主虚、待出空；马星=时支三合马所在宫，主快动；击刑/入墓/门迫=盘面的「伤」，吉格带伤要打折。</p>
                   </Teach>
@@ -436,7 +456,7 @@ export function QimenApp() {
                 </StepCard>
 
                 {/* ⑧ 取用神 */}
-                <StepCard step={STEPS[7]} open={isOpen(8)} onToggle={() => toggle(8)} ask={askFor(8)}>
+                <StepCard step={steps[7]} open={isOpen(8)} onToggle={() => toggle(8)} ask={askFor(8)}>
                   <Teach title="这一步怎么取？">
                     <p>总纲：<b>日干为求测人，时干为所测事</b>（《遁甲演义》）。再看专项用神——当前类别「{catDef.label}」：{catDef.rule}</p>
                   </Teach>
@@ -453,7 +473,7 @@ export function QimenApp() {
                 </StepCard>
 
                 {/* ⑨ 看格局 */}
-                <StepCard step={STEPS[8]} open={isOpen(9)} onToggle={() => toggle(9)} ask={askFor(9)}>
+                <StepCard step={steps[8]} open={isOpen(9)} onToggle={() => toggle(9)} ask={askFor(9)}>
                   <Teach title="这一步怎么判？">
                     <p>先扫大信号（伏吟/反吟/五不遇时），再查经典吉凶格。格局成立还要看带不带伤（空亡/击刑/入墓/门迫会打折）。</p>
                   </Teach>
@@ -470,7 +490,7 @@ export function QimenApp() {
                 </StepCard>
 
                 {/* ⑩ 门派拓展 */}
-                <StepCard step={STEPS[9]} open={isOpen(10)} onToggle={() => toggle(10)} ask={askFor(10)}>
+                <StepCard step={steps[9]} open={isOpen(10)} onToggle={() => toggle(10)} ask={askFor(10)}>
                   <Teach title="转盘之外还有什么？">
                     <p>本工具用的是时家转盘（张志春体系，最主流）。江湖与传承上还有：阴盘奇门（重象意直读与化解）、飞盘奇门（九星逐宫飞布而非整体转）、年家/月家/日家奇门（换时间尺度）、法术奇门（择方择时与行为调整）。下面实战区逐条对比。</p>
                   </Teach>
@@ -478,7 +498,7 @@ export function QimenApp() {
                 </StepCard>
 
                 {/* ⑪ 综合断局 */}
-                <StepCard step={STEPS[10]} open={isOpen(11)} onToggle={() => toggle(11)} ask={askFor(11)}>
+                <StepCard step={steps[10]} open={isOpen(11)} onToggle={() => toggle(11)} ask={askFor(11)}>
                   <AiVerdict
                     systemPrompt={buildQimenReadingPrompt()}
                     guaContext={ctx}
@@ -493,39 +513,38 @@ export function QimenApp() {
             </section>
 
             <section className="panel p-4">
-              <div className="section-head"><span className="num text-base">肆</span><span className="title">复盘本 · 应验追踪</span></div>
+              <div className="section-head"><span className="num text-base">{t('num.4')}</span><span className="title">{t('common.notebook')}</span></div>
               <Notebook type="qimen" makeCurrent={makeNoteDraft} onLoad={loadNote} />
             </section>
 
             <footer className="text-[10px] text-[#6f6a58] leading-relaxed border-t border-[#3a2f1e] pt-3 pb-6">
-              说明：本工具为时家转盘奇门（拆补法定局、天禽寄坤二宫、值使随时支飞宫），排盘与取用依据{QIMEN_BOOKS.map((b) => b.name).join('、')}；
-              节气采用通用近似公式（误差±1天），交节当日请自行核对遁别与局数。奇门遁甲是古人的时空决策模型，供学习研究参考，具体抉择以现实条件为准。
+              {fmt(t('qimen.footer'), { QIMEN_BOOKS: QIMEN_BOOKS.map((b) => b.name).join('、') })}
             </footer>
 
             {/* 全局助教 */}
             {tutorOpen ? (
               <section className="fixed bottom-4 right-4 z-50 w-[380px] max-w-[92vw] shadow-2xl rounded-xl overflow-hidden border border-[#c9a962]/30">
                 <div className="flex items-center justify-between bg-gradient-to-b from-[#e3c98a] to-[#b08d48] text-[#1a1408] px-3.5 py-2.5">
-                  <span className="text-xs font-bold flex items-center gap-1.5 tracking-wider"><GraduationCap size={14} /> 奇门助教 · AI</span>
+                  <span className="text-xs font-bold flex items-center gap-1.5 tracking-wider"><GraduationCap size={14} /> {t('qimen.tutorTitle')}</span>
                   <button onClick={() => setTutorOpen(false)}><X size={15} /></button>
                 </div>
                 <TutorPanel
                   systemPrompt={buildQimenSystemPrompt()}
                   guaContext={ctx}
-                  placeholder="就当前奇门局或转盘/门派知识自由提问…"
+                  placeholder={t('qimen.tutorPlaceholder')}
                   height="h-80"
                 />
               </section>
             ) : (
               <button onClick={() => setTutorOpen(true)}
                 className="fixed bottom-4 right-4 z-50 btn-gold px-5 py-2.5 text-sm tracking-wider">
-                <GraduationCap size={16} /> 问助教
+                <GraduationCap size={16} /> {t('common.askTutor')}
               </button>
             )}
           </>
         ) : (
           <div className="bg-red-400/10 border border-red-400/25 text-red-700 rounded-lg p-4 text-sm">
-            输入有误，无法起局，请检查起局时间。
+            {t('qimen.error')}
           </div>
         )}
       </div>

@@ -4,6 +4,7 @@ import { defineConfig, loadEnv } from "vite"
 import { inspectAttr } from 'kimi-plugin-inspect-react'
 import { Readable } from "node:stream"
 import type { Plugin } from "vite"
+import { proLandings } from "./scripts/landings/plugin"
 
 const DEFAULT_ENDPOINT = "https://api.kimi.com/coding/v1/chat/completions"
 const DEFAULT_MODEL = "k3-256k"
@@ -103,7 +104,7 @@ export default defineConfig(({ mode }) => {
     // 用 '/pro/' 后 HTML 引用 /pro/assets/* 绝对路径，两个域下都能命中；
     // 本域的 /pro/* 由 vercel.json rewrite 回 /:path* 兜底
     base: '/pro/',
-    plugins: [inspectAttr(), react(), kimiTutorProxy(env.KIMI_API_KEY ?? "")],
+    plugins: [inspectAttr(), react(), kimiTutorProxy(env.KIMI_API_KEY ?? ""), proLandings()],
     // 兼容较老浏览器（Vite 7 默认仅支持 baseline-widely-available，旧内核会整页蓝屏）
     build: {
       target: ['es2018', 'chrome87', 'edge88', 'firefox78', 'safari14'],

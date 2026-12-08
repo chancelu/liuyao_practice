@@ -2,12 +2,14 @@
 // 八字与六爻研习工作流共用。经典区取「典籍怎么说的→什么意思」，实战区取「命理师日常怎么用的」。
 import { ScrollText, Compass } from 'lucide-react';
 import type { StepKnowledge } from '../lib/knowledge';
+import { useI18n } from '../lib/i18n';
 
 function ClassicZone({ items }: { items: StepKnowledge['classics'] }) {
+  const { t } = useI18n();
   return (
     <div className="mt-2 border border-[#474025] bg-[#201a12] rounded px-3 py-2">
       <div className="flex items-center gap-1.5 text-xs font-bold text-[#d4b578] mb-1.5">
-        <ScrollText size={12} /> 经典区 · 典籍原文与解读
+        <ScrollText size={12} /> {t('zone.classic')}
       </div>
       <div className="space-y-2">
         {items.map((c, i) => (
@@ -27,10 +29,11 @@ function ClassicZone({ items }: { items: StepKnowledge['classics'] }) {
 }
 
 function PracticeZone({ items }: { items: StepKnowledge['practice'] }) {
+  const { t } = useI18n();
   return (
     <div className="mt-2 border border-[#2b3550] bg-[#151a28] rounded px-3 py-2">
       <div className="flex items-center gap-1.5 text-xs font-bold text-[#8ea4d0] mb-1.5">
-        <Compass size={12} /> 实战区 · 派别用法与典籍外补充
+        <Compass size={12} /> {t('zone.practice')}
       </div>
       <div className="space-y-2">
         {items.map((p, i) => (

@@ -13,20 +13,35 @@ import { buildGuaContext, buildSystemPrompt, buildVerdictPrompt } from '../../li
 import { LIUYAO_STEP_KNOWLEDGE } from '../../lib/liuyao/knowledge';
 import { findingKnowledge } from '../../lib/liuyao/findingKnowledge';
 import { StepZones } from '../StepZones';
+import { useI18n } from '../../lib/i18n';
+import type { Lang } from '../../lib/i18n/lang';
 
 interface Step { no: number; title: string; subtitle: string }
 
-const STEPS: Step[] = [
-  { no: 1, title: '起卦成象', subtitle: '六掷成卦 · 定动变' },
-  { no: 2, title: '定时定局', subtitle: '排四柱 · 定月建日辰' },
-  { no: 3, title: '定宫安世应', subtitle: '归卦宫 · 安世应卦身' },
-  { no: 4, title: '纳甲装卦', subtitle: '装天干地支五行' },
-  { no: 5, title: '配六亲六神', subtitle: '定六亲 · 起六神' },
-  { no: 6, title: '查动静参数', subtitle: '旬空月破 · 暗动反伏' },
-  { no: 7, title: '取用神', subtitle: '定主辅 · 双现取舍' },
-  { no: 8, title: '旺衰生克', subtitle: '日月作用 · 原忌仇' },
-  { no: 9, title: '综合断卦', subtitle: '吉凶应期 · 卦义佐证' },
-];
+const STEPS: Record<Lang, Step[]> = {
+  zh: [
+    { no: 1, title: '起卦成象', subtitle: '六掷成卦 · 定动变' },
+    { no: 2, title: '定时定局', subtitle: '排四柱 · 定月建日辰' },
+    { no: 3, title: '定宫安世应', subtitle: '归卦宫 · 安世应卦身' },
+    { no: 4, title: '纳甲装卦', subtitle: '装天干地支五行' },
+    { no: 5, title: '配六亲六神', subtitle: '定六亲 · 起六神' },
+    { no: 6, title: '查动静参数', subtitle: '旬空月破 · 暗动反伏' },
+    { no: 7, title: '取用神', subtitle: '定主辅 · 双现取舍' },
+    { no: 8, title: '旺衰生克', subtitle: '日月作用 · 原忌仇' },
+    { no: 9, title: '综合断卦', subtitle: '吉凶应期 · 卦义佐证' },
+  ],
+  en: [
+    { no: 1, title: 'Casting the image', subtitle: 'Six tosses · moving lines' },
+    { no: 2, title: 'Fixing the time', subtitle: 'Four pillars · month command and day' },
+    { no: 3, title: 'Palace, shi and ying', subtitle: 'Palace · shi, ying and body' },
+    { no: 4, title: 'Najia assignment', subtitle: 'Stems, branches, five elements' },
+    { no: 5, title: 'Relatives and spirits', subtitle: 'Six relatives · six spirits' },
+    { no: 6, title: 'Movement parameters', subtitle: 'Void and breaks · hidden movement, reversal' },
+    { no: 7, title: 'Choosing the useful line', subtitle: 'Main and auxiliary · when a line doubles' },
+    { no: 8, title: 'Strength and generation', subtitle: 'Month and day · source and hostile lines' },
+    { no: 9, title: 'The full reading', subtitle: 'Outcome and timing · hexagram image' },
+  ],
+};
 
 /** 教学推演框：这一步是怎么算出来的 */
 function Teach({ title, children }: { title: string; children: React.ReactNode }) {
@@ -84,6 +99,8 @@ const POS_N = ['', '初', '二', '三', '四', '五', '上'];
 const REL_TEXT: Record<string, string> = { same: '比和（同我）', sheng: '我生', shengBy: '生我', ke: '我克', keBy: '克我' };
 
 export function WorkflowSteps({ p, it, yaoNames, question }: { p: PaiPan; it: Interpretation; yaoNames: string[]; question?: string }) {
+  const { lang } = useI18n();
+  const steps = STEPS[lang];
   const [openSteps, setOpenSteps] = useState<number[]>([1, 3, 7, 9]);
   const toggle = (n: number) => setOpenSteps((s) => (s.includes(n) ? s.filter((x) => x !== n) : [...s, n]));
   const isOpen = (n: number) => openSteps.includes(n);
@@ -92,13 +109,13 @@ export function WorkflowSteps({ p, it, yaoNames, question }: { p: PaiPan; it: In
   const walk = palaceWalk(p.palace, p.benGua.key);
   const mElem = BRANCH_ELEMENT[g.monthBranch];
   const guaCtx = buildGuaContext(p, it, question);
-  const askFor = (n: number) => <StepAsk stepNo={n} stepTitle={STEPS[n - 1].title} systemPrompt={buildSystemPrompt(n)} guaContext={guaCtx} />;
+  const askFor = (n: number) => <StepAsk stepNo={n} stepTitle={steps[n - 1].title} systemPrompt={buildSystemPrompt(n)} guaContext={guaCtx} />;
   const zone = (n: number) => <StepZones knowledge={LIUYAO_STEP_KNOWLEDGE[n]} />;
 
   return (
     <div>
       {/* ============ 步骤 1：起卦成象 ============ */}
-      <StepCard step={STEPS[0]} open={isOpen(1)} onToggle={() => toggle(1)} ask={askFor(1)}>
+      <StepCard step={steps[0]} open={isOpen(1)} onToggle={() => toggle(1)} ask={askFor(1)}>
         <div className="flex flex-wrap gap-6 items-start">
           <div>
             <div className="text-xs text-[#8d8670] mb-1">本卦</div>
@@ -150,7 +167,7 @@ export function WorkflowSteps({ p, it, yaoNames, question }: { p: PaiPan; it: In
       </StepCard>
 
       {/* ============ 步骤 2：定时定局 ============ */}
-      <StepCard step={STEPS[1]} open={isOpen(2)} onToggle={() => toggle(2)} ask={askFor(2)}>
+      <StepCard step={steps[1]} open={isOpen(2)} onToggle={() => toggle(2)} ask={askFor(2)}>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
           {[['年柱', g.year, '以立春分岁'], ['月柱', g.month, `以${g.jieqi}节换月`], ['日柱', g.day, '历算推日'], ['时柱', g.hour, '五鼠遁起时']].map(([k, v, n]) => (
             <div key={k} className="text-center border border-[#32281a] rounded py-2 bg-[#1d1912]">
@@ -176,7 +193,7 @@ export function WorkflowSteps({ p, it, yaoNames, question }: { p: PaiPan; it: In
       </StepCard>
 
       {/* ============ 步骤 3：定宫安世应 ============ */}
-      <StepCard step={STEPS[2]} open={isOpen(3)} onToggle={() => toggle(3)} ask={askFor(3)}>
+      <StepCard step={steps[2]} open={isOpen(3)} onToggle={() => toggle(3)} ask={askFor(3)}>
         <p className="mb-2">
           {p.benGua.info.name}属 <b>{p.palace}宫</b>（五行属{p.palaceElement}），
           为{p.seq === 1 ? '本宫首卦' : p.seq === 7 ? '第七卦·游魂卦' : p.seq === 8 ? '第八卦·归魂卦' : `${['', '', '一世', '二世', '三世', '四世', '五世'][p.seq]}卦`}，
@@ -205,7 +222,7 @@ export function WorkflowSteps({ p, it, yaoNames, question }: { p: PaiPan; it: In
       </StepCard>
 
       {/* ============ 步骤 4：纳甲装卦 ============ */}
-      <StepCard step={STEPS[3]} open={isOpen(4)} onToggle={() => toggle(4)} ask={askFor(4)}>
+      <StepCard step={steps[3]} open={isOpen(4)} onToggle={() => toggle(4)} ask={askFor(4)}>
         <table className="text-xs border-collapse mb-2">
           <thead>
             <tr className="text-[#8d8670] border-b border-[#32281a]">
@@ -236,7 +253,7 @@ export function WorkflowSteps({ p, it, yaoNames, question }: { p: PaiPan; it: In
       </StepCard>
 
       {/* ============ 步骤 5：配六亲六神 ============ */}
-      <StepCard step={STEPS[4]} open={isOpen(5)} onToggle={() => toggle(5)} ask={askFor(5)}>
+      <StepCard step={steps[4]} open={isOpen(5)} onToggle={() => toggle(5)} ask={askFor(5)}>
         <table className="text-xs border-collapse mb-2 w-full">
           <thead>
             <tr className="text-[#8d8670] border-b border-[#32281a]">
@@ -266,7 +283,7 @@ export function WorkflowSteps({ p, it, yaoNames, question }: { p: PaiPan; it: In
       </StepCard>
 
       {/* ============ 步骤 6：查动静参数 ============ */}
-      <StepCard step={STEPS[5]} open={isOpen(6)} onToggle={() => toggle(6)} ask={askFor(6)}>
+      <StepCard step={steps[5]} open={isOpen(6)} onToggle={() => toggle(6)} ask={askFor(6)}>
         <div className="grid sm:grid-cols-2 gap-2 text-xs">
           <ParamItem name="旬空" def="旬中落空之二支" result={p.lines.some((l) => l.kong) ? p.lines.filter((l) => l.kong).map((l) => `${l.posName}爻${l.branch}${l.moving || l.score >= 1.5 ? '（旺/动·假空）' : '（休囚·真空）'}`).join('、') : '无爻临空'} />
           <ParamItem name="月破" def="月建所冲的休囚之爻" result={p.lines.some((l) => l.yuePo) ? p.lines.filter((l) => l.yuePo).map((l) => `${l.posName}爻${l.branch}`).join('、') : '无'} />
@@ -285,7 +302,7 @@ export function WorkflowSteps({ p, it, yaoNames, question }: { p: PaiPan; it: In
       </StepCard>
 
       {/* ============ 步骤 7：取用神 ============ */}
-      <StepCard step={STEPS[6]} open={isOpen(7)} onToggle={() => toggle(7)} ask={askFor(7)}>
+      <StepCard step={steps[6]} open={isOpen(7)} onToggle={() => toggle(7)} ask={askFor(7)}>
         <p className="mb-1">测事类别：<b>{it.category.label}</b> → 主用神：<b>{it.category.yongshen === '世' ? '世爻' : it.category.yongshen === '应' ? '应爻' : `${it.category.yongshen}爻`}</b></p>
         <p className="mb-1">{it.candidatesNote}</p>
         {it.fuNote && <p className="mb-1 text-[#d4b578]">{it.fuNote}</p>}
@@ -302,7 +319,7 @@ export function WorkflowSteps({ p, it, yaoNames, question }: { p: PaiPan; it: In
       </StepCard>
 
       {/* ============ 步骤 8：旺衰生克 ============ */}
-      <StepCard step={STEPS[7]} open={isOpen(8)} onToggle={() => toggle(8)} ask={askFor(8)}>
+      <StepCard step={steps[7]} open={isOpen(8)} onToggle={() => toggle(8)} ask={askFor(8)}>
         {it.yongshenLine && !it.yongshenIsFu && (
           <div className="mb-3">
             <div className="flex items-center gap-2 mb-1">
@@ -333,7 +350,7 @@ export function WorkflowSteps({ p, it, yaoNames, question }: { p: PaiPan; it: In
       </StepCard>
 
       {/* ============ 步骤 9：综合断卦 ============ */}
-      <StepCard step={STEPS[8]} open={isOpen(9)} onToggle={() => toggle(9)} ask={askFor(9)}>
+      <StepCard step={steps[8]} open={isOpen(9)} onToggle={() => toggle(9)} ask={askFor(9)}>
         <div className="flex items-center gap-3 mb-3">
           <div className={`text-2xl font-bold px-4 py-1.5 rounded-lg border-2 ${VERDICT_CLS[it.verdict]}`} style={{ fontFamily: '"Songti SC",serif' }}>
             {it.verdict}

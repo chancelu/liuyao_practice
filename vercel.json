@@ -5,6 +5,12 @@
   "outputDirectory": "dist",
   "installCommand": "npm install",
   "rewrites": [
-    { "source": "/pro/:path*", "destination": "/:path*" }
+    { "source": "/pro/en", "destination": "/en/index.html" },
+    { "source": "/pro/en/:slug(liuyao|bazi|qimen|meihua|almanac)", "destination": "/en/:slug/index.html" },
+    { "source": "/pro/:slug(liuyao|bazi|qimen|meihua|almanac)", "destination": "/:slug/index.html" },
+    { "source": "/pro/:path*", "destination": "/:path*" },
+    { "source": "/en", "destination": "/en/index.html" },
+    { "source": "/en/:slug(liuyao|bazi|qimen|meihua|almanac)", "destination": "/en/:slug/index.html" },
+    { "source": "/:slug(liuyao|bazi|qimen|meihua|almanac)", "destination": "/:slug/index.html" }
   ]
 }

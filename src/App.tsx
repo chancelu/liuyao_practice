@@ -7,13 +7,16 @@ import { BaziApp } from './components/bazi/BaziApp';
 import { QimenApp } from './components/qimen/QimenApp';
 import { MeihuaApp } from './components/meihua/MeihuaApp';
 import { TutorSettings } from './components/SettingsKey';
+import { AboutPro } from './components/AboutPro';
+import { LangToggle, useI18n } from './lib/i18n';
+import type { StringKey } from './lib/i18n/strings';
 
 const TABS = [
-  { id: 'liuyao', label: '六爻', sub: '纳甲四卷', desc: '京房纳甲 · 以钱代蓍' },
-  { id: 'bazi', label: '八字', sub: '子平典籍', desc: '四柱十神 · 旺衰格局' },
-  { id: 'qimen', label: '奇门', sub: '转盘遁甲', desc: '九宫三奇 · 值符值使' },
-  { id: 'meihua', label: '梅花', sub: '先天易数', desc: '体用生克 · 万物类象' },
-  { id: 'almanac', label: '每日黄历', sub: '今日详历', desc: '北京时间 · 每日更新' },
+  { id: 'liuyao' },
+  { id: 'bazi' },
+  { id: 'qimen' },
+  { id: 'meihua' },
+  { id: 'almanac' },
 ] as const;
 
 type TabId = (typeof TABS)[number]['id'];
@@ -43,7 +46,7 @@ function BrandMark() {
 /** 装饰分隔：细线 + 菱形 */
 function Ornament({ className = '' }: { className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-2 text-[#c9a962]/50 ${className}`} aria-hidden>
+    <span className={`hidden items-center gap-2 text-[#c9a962]/50 sm:inline-flex ${className}`} aria-hidden>
       <span className="block w-10 h-px bg-gradient-to-r from-transparent to-[#c9a962]/60" />
       <span className="text-[8px]">✦</span>
       <span className="block w-10 h-px bg-gradient-to-l from-transparent to-[#c9a962]/60" />
@@ -56,6 +59,7 @@ function tabFromHash(): TabId {
 }
 
 export default function App() {
+  const { lang, t } = useI18n();
   const [tab, setTabRaw] = useState<TabId>(tabFromHash);
   const setTab = (t: TabId) => { setTabRaw(t); window.location.assign(`#${t}`); };
   useEffect(() => {
@@ -80,41 +84,48 @@ export default function App() {
         {/* 顶部极细鎏金线 */}
         <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-[#c9a962]/50 to-transparent" />
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between flex-wrap gap-4">
-          {/* 品牌 */}
-          <div className="flex items-center gap-3.5">
+          {/* 品牌：≥360px 时给右侧语言切换留出位置（品牌块可收缩，副标题允许折行），更窄时语言切换独占一行 */}
+          <div className="flex min-w-0 items-center gap-3.5 min-[360px]:max-w-[calc(100%-6.5rem)]">
             <BrandMark />
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-[17px] font-bold tracking-[0.1em] text-[#ecdfc0] sm:text-xl sm:tracking-[0.28em] md:text-[22px]"
+                {/* 英文标题按拉丁字母排版，宽字距会把它撑到溢出，故英文用窄字距 */}
+                <h1 className={`text-[17px] font-bold text-[#ecdfc0] sm:text-xl md:text-[22px] ${lang === 'en' ? 'tracking-[0.04em] sm:tracking-[0.06em]' : 'tracking-[0.1em] sm:tracking-[0.28em]'}`}
                   style={{ fontFamily: SERIF, textShadow: '0 0 28px rgba(201,169,98,0.35)' }}>
-                  玄学教学研习工作流
+                  {t('shell.title')}
                 </h1>
               </div>
               <div className="flex items-center gap-2 mt-1">
                 <span className="text-[9px] tracking-[0.42em] text-[#8a7d5f] uppercase" style={{ fontFamily: 'Georgia,serif' }}>
-                  Divination Study Atelier
+                  {t('shell.subtitle')}
                 </span>
                 <Ornament />
+                <AboutPro />
               </div>
             </div>
           </div>
 
+          {/* 语言切换：窄屏与品牌同排（靠右），宽屏紧贴功能标签左侧 */}
+          <LangToggle className="ml-auto" />
+
           {/* Tab 切换 + 设置 */}
           <div className="flex w-full min-w-0 items-center gap-2 xl:w-auto">
-            <div role="tablist" aria-label="专业版功能" className="grid min-w-0 flex-1 grid-cols-5 gap-0.5 rounded-2xl border border-[#c9a962]/25 bg-[#17140f]/80 p-1 sm:flex xl:rounded-full">
-              {TABS.map((t, index) => {
-                const active = tab === t.id;
+            <div role="tablist" aria-label={t('shell.tabsAria')} className="grid min-w-0 flex-1 grid-cols-5 gap-0.5 rounded-2xl border border-[#c9a962]/25 bg-[#17140f]/80 p-1 sm:flex xl:rounded-full">
+              {TABS.map((item, index) => {
+                const active = tab === item.id;
                 return (
                   <button
-                    key={t.id}
-                    id={`pro-tab-${t.id}`}
+                    key={item.id}
+                    id={`pro-tab-${item.id}`}
                     type="button"
                     role="tab"
                     aria-selected={active}
-                    aria-controls={`pro-panel-${t.id}`}
+                    aria-controls={`pro-panel-${item.id}`}
                     tabIndex={active ? 0 : -1}
                     onKeyDown={event => onTabKeyDown(event, index)}
-                    onClick={() => setTab(t.id)}
+                    onClick={() => setTab(item.id)}
+                    // 英文标签更长，副标签放不进标签栏，改为悬停提示；中文保持原有副标签
+                    title={lang === 'en' ? t(`tab.${item.id}.sub` as StringKey) : undefined}
                     className={`min-h-11 min-w-0 shrink-0 rounded-full px-1 py-2 transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#edcc7b] sm:px-4 ${
                       active
                         ? 'bg-gradient-to-b from-[#e3c98a] to-[#b08d48] text-[#1a1408] shadow-[0_2px_18px_rgba(201,169,98,0.4)]'
@@ -122,8 +133,8 @@ export default function App() {
                     }`}
                   >
                     <span className="flex items-baseline justify-center gap-1.5 whitespace-nowrap">
-                      <span className="text-xs font-bold sm:text-sm sm:tracking-[0.2em]" style={{ fontFamily: SERIF }}>{t.label}</span>
-                      <span className={`hidden text-[10px] tracking-wider sm:inline ${active ? 'text-[#4a3a16]' : 'text-[#a69a7d]'}`}>{t.sub}</span>
+                      <span className="text-xs font-bold sm:text-sm sm:tracking-[0.2em]" style={{ fontFamily: SERIF }}>{t(`tab.${item.id}.label` as StringKey)}</span>
+                      <span className={`hidden text-[10px] tracking-wider ${lang === 'en' ? '' : 'sm:inline'} ${active ? 'text-[#4a3a16]' : 'text-[#a69a7d]'}`}>{t(`tab.${item.id}.sub` as StringKey)}</span>
                     </span>
                   </button>
                 );

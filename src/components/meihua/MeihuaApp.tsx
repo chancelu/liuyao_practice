@@ -17,6 +17,9 @@ import { StepZones } from '../StepZones';
 import { StepAsk, TutorPanel, AiVerdict } from '../liuyao/TutorChat';
 import { SolarTimeInput, type PlaceSel } from '../geo/SolarTimeInput';
 import { Notebook } from '../Notebook';
+import { useI18n } from '../../lib/i18n';
+import { fmt } from '../../lib/i18n/strings';
+import type { Lang } from '../../lib/i18n/lang';
 import type { NoteRecord, MeihuaPayload } from '../../lib/notebook';
 import { cityAt } from '../../lib/geo/cities';
 import { solarCorrection, dateTimeOf } from '../../lib/geo/solarTime';
@@ -48,18 +51,32 @@ function Teach({ title, children }: { title: string; children: React.ReactNode }
 }
 
 interface StepDef { no: number; title: string; subtitle: string }
-const STEPS: StepDef[] = [
-  { no: 1, title: '起卦', subtitle: '先天卦数 · 七种起法' },
-  { no: 2, title: '排本卦', subtitle: '上下卦 · 定动爻' },
-  { no: 3, title: '排变卦', subtitle: '动爻阴阳互变' },
-  { no: 4, title: '排互卦', subtitle: '二三四 · 三四五爻' },
-  { no: 5, title: '分体用', subtitle: '动爻所在为用' },
-  { no: 6, title: '体用生克', subtitle: '五关系 · 吉凶总诀' },
-  { no: 7, title: '卦气旺衰', subtitle: '月令五行 · 旺相休囚死' },
-  { no: 8, title: '类象取事', subtitle: '万物类象 · 对号入座' },
-  { no: 9, title: '应期推断', subtitle: '卦数法 · 旺衰迟速' },
-  { no: 10, title: '综合断卦', subtitle: 'AI 完整解读 · 结局与建议' },
-];
+const STEPS: Record<Lang, StepDef[]> = {
+  zh: [
+    { no: 1, title: '起卦', subtitle: '先天卦数 · 七种起法' },
+    { no: 2, title: '排本卦', subtitle: '上下卦 · 定动爻' },
+    { no: 3, title: '排变卦', subtitle: '动爻阴阳互变' },
+    { no: 4, title: '排互卦', subtitle: '二三四 · 三四五爻' },
+    { no: 5, title: '分体用', subtitle: '动爻所在为用' },
+    { no: 6, title: '体用生克', subtitle: '五关系 · 吉凶总诀' },
+    { no: 7, title: '卦气旺衰', subtitle: '月令五行 · 旺相休囚死' },
+    { no: 8, title: '类象取事', subtitle: '万物类象 · 对号入座' },
+    { no: 9, title: '应期推断', subtitle: '卦数法 · 旺衰迟速' },
+    { no: 10, title: '综合断卦', subtitle: 'AI 完整解读 · 结局与建议' },
+  ],
+  en: [
+    { no: 1, title: 'Cast', subtitle: 'Xiantian numbers, seven methods' },
+    { no: 2, title: 'Primary hexagram', subtitle: 'Upper and lower trigrams, moving line' },
+    { no: 3, title: 'Changed hexagram', subtitle: 'The moving line flips' },
+    { no: 4, title: 'Nuclear hexagram', subtitle: 'Lines two to four and three to five' },
+    { no: 5, title: 'Ti and yong', subtitle: 'The trigram with the moving line is yong' },
+    { no: 6, title: 'Ti-yong generation and control', subtitle: 'Five relations, the general rule of outcome' },
+    { no: 7, title: 'Seasonal strength', subtitle: 'Month element: thriving, supported, resting, trapped, dead' },
+    { no: 8, title: 'Image correspondences', subtitle: 'The ten thousand images' },
+    { no: 9, title: 'Timing', subtitle: 'Trigram numbers, speed from strength' },
+    { no: 10, title: 'The full reading', subtitle: 'Complete AI reading, outcome and advice' },
+  ],
+};
 
 function StepCard({ step, open, onToggle, ask, children }: {
   step: StepDef; open: boolean; onToggle: () => void; ask: React.ReactNode; children: React.ReactNode;
@@ -147,6 +164,8 @@ const labelCls = 'block text-xs font-semibold text-[#c8bd9c] mb-1';
 const TRIGRAMS = ['乾', '兑', '离', '震', '巽', '坎', '艮', '坤'];
 
 export function MeihuaApp() {
+  const { lang, t } = useI18n();
+  const steps = STEPS[lang];
   const [method, setMethod] = useState('time');
   const [date, setDate] = useState(todayLocal());
   const [time, setTime] = useState(nowTime());
@@ -257,7 +276,7 @@ export function MeihuaApp() {
     });
   const isOpen = (no: number) => openSteps.has(no);
   const askFor = (no: number) =>
-    chart ? <StepAsk stepNo={no} stepTitle={STEPS[no - 1].title} systemPrompt={buildMeihuaSystemPrompt(no)} guaContext={ctx} /> : null;
+    chart ? <StepAsk stepNo={no} stepTitle={steps[no - 1].title} systemPrompt={buildMeihuaSystemPrompt(no)} guaContext={ctx} /> : null;
   const zone = (no: number) => <StepZones knowledge={MEIHUA_STEP_KNOWLEDGE[no]} />;
 
   // 复盘本
@@ -291,7 +310,7 @@ export function MeihuaApp() {
     <main className="max-w-7xl mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-5 lg:flex-1 lg:min-h-0 lg:overflow-hidden w-full">
       {/* 左：起卦输入 */}
       <aside className="panel p-4 lg:h-full lg:overflow-y-auto space-y-3">
-        <div className="section-head"><span className="num text-base">壹</span><span className="title">起卦输入</span></div>
+        <div className="section-head"><span className="num text-base">{t('num.1')}</span><span className="title">{t('meihua.input')}</span></div>
 
         <div>
           <label className={labelCls}>起卦方式（七种起法）</label>
@@ -457,8 +476,8 @@ export function MeihuaApp() {
             <section className="panel p-4">
               <div className="flex items-baseline justify-between mb-3 flex-wrap gap-2">
                 <div className="section-head !mb-0">
-                  <span className="num text-base">贰</span>
-                  <span className="title">梅花卦 · {chart.ben.name}之{chart.bian.name}</span>
+                  <span className="num text-base">{t('num.2')}</span>
+                  <span className="title">{t('meihua.chart')} · {chart.ben.name}之{chart.bian.name}</span>
                 </div>
                 <div className="text-xs text-[#8d8670]">
                   {gz.year}年 {gz.month}月 {gz.day}日 {gz.hour}时 · {methodDef.label.split('（')[0]}
@@ -466,7 +485,7 @@ export function MeihuaApp() {
               </div>
               {question.trim() && (
                 <div className="mb-3 text-xs text-[#c8bd9c] bg-[#201a12] border border-[#32281a] rounded px-3 py-1.5">
-                  <b>所问：</b>{question.trim()}
+                  <b>{t('common.question')}</b>{question.trim()}
                 </div>
               )}
               <GuaTrio chart={chart} />
@@ -481,12 +500,12 @@ export function MeihuaApp() {
             </section>
 
             <section>
-              <div className="section-head !mb-1"><span className="num text-base">叁</span><span className="title">十步研习工作流</span></div>
-              <p className="text-[10px] text-[#6f6a58] mb-3">每步三块内容：「这一步怎么推」绿色教学框 · 「经典区」典籍原文+白话解读 · 「实战区」门派用法与补充</p>
+              <div className="section-head !mb-1"><span className="num text-base">{t('num.3')}</span><span className="title">{t('meihua.workflow')}</span></div>
+              <p className="text-[10px] text-[#6f6a58] mb-3">{t('meihua.workflowHint')}</p>
 
               <div className="space-y-3">
                 {/* ① 起卦 */}
-                <StepCard step={STEPS[0]} open={isOpen(1)} onToggle={() => toggle(1)} ask={askFor(1)}>
+                <StepCard step={steps[0]} open={isOpen(1)} onToggle={() => toggle(1)} ask={askFor(1)}>
                   <Teach title="这一步怎么起？">
                     <p>梅花的数都归于<b>先天卦数：乾1 兑2 离3 震4 巽5 坎6 艮7 坤8</b>。任何起法都是把「当时得到的数」÷8 取余定卦、÷6 取余定动爻（余 0 作 8 坤 / 作 6 上爻）。</p>
                     <p>当前用「{methodDef.label}」：{methodDef.howto}</p>
@@ -502,7 +521,7 @@ export function MeihuaApp() {
                 </StepCard>
 
                 {/* ② 排本卦 */}
-                <StepCard step={STEPS[1]} open={isOpen(2)} onToggle={() => toggle(2)} ask={askFor(2)}>
+                <StepCard step={steps[1]} open={isOpen(2)} onToggle={() => toggle(2)} ask={askFor(2)}>
                   <Teach title="这一步怎么排？">
                     <p>上卦数 {chart.ben.upper === '坤' ? 8 : XIANTIAN[chart.ben.upper]}→<b>{chart.ben.upper}</b> 放上三爻，下卦数 {chart.ben.lower === '坤' ? 8 : XIANTIAN[chart.ben.lower]}→<b>{chart.ben.lower}</b> 放下三爻，合为六画重卦「<b>{chart.ben.name}</b>」；总取动爻得第 <b>{chart.moving}</b> 爻动（图中 O/X 标处）。</p>
                     <p>动爻是全卦的「事机」——它决定体用归属，也决定变卦。</p>
@@ -513,7 +532,7 @@ export function MeihuaApp() {
                 </StepCard>
 
                 {/* ③ 排变卦 */}
-                <StepCard step={STEPS[2]} open={isOpen(3)} onToggle={() => toggle(3)} ask={askFor(3)}>
+                <StepCard step={steps[2]} open={isOpen(3)} onToggle={() => toggle(3)} ask={askFor(3)}>
                   <Teach title="这一步怎么变？">
                     <p>动爻阴阳互变：第 {chart.moving} 爻{chart.ben.bits[chart.moving - 1] ? '阳变阴' : '阴变阳'}，其余五爻不动，得变卦「<b>{chart.bian.name}</b>」（上{chart.bian.upper}·下{chart.bian.lower}）。</p>
                     <p><b>变卦主事情的最终结局</b>——断卦时变卦与体卦的生克是收官依据。</p>
@@ -533,7 +552,7 @@ export function MeihuaApp() {
                 </StepCard>
 
                 {/* ④ 排互卦 */}
-                <StepCard step={STEPS[3]} open={isOpen(4)} onToggle={() => toggle(4)} ask={askFor(4)}>
+                <StepCard step={steps[3]} open={isOpen(4)} onToggle={() => toggle(4)} ask={askFor(4)}>
                   <Teach title="这一步怎么取？">
                     <p>取本卦<b>二三四爻为下互（{chart.hu.lower}）、三四五爻为上互（{chart.hu.upper}）</b>，合为互卦「<b>{chart.hu.name}</b>」。初爻与上爻不入互卦——起讫两端是事与外的交界。</p>
                     <p><b>互卦主事情的发展过程与内里隐情</b>，是「正应」之外的第一层补充（《十应论》之互应）。</p>
@@ -553,7 +572,7 @@ export function MeihuaApp() {
                 </StepCard>
 
                 {/* ⑤ 分体用 */}
-                <StepCard step={STEPS[4]} open={isOpen(5)} onToggle={() => toggle(5)} ask={askFor(5)}>
+                <StepCard step={steps[4]} open={isOpen(5)} onToggle={() => toggle(5)} ask={askFor(5)}>
                   <Teach title="这一步怎么分？">
                     <p>铁律：<b>动爻所在的经卦为「用」，不动的经卦为「体」</b>。本卦动爻在第 {chart.moving} 爻，{chart.moving > 3 ? '在上卦，故上卦为用、下卦为体' : '在下卦，故下卦为用、上卦为体'}。</p>
                     <p>体=<b style={{ color: ELEM_COLOR[chart.tiElement] }}>{chart.tiGua}（{chart.tiElement}）</b>——求测人 / 事之主；用=<b style={{ color: ELEM_COLOR[chart.yongElement] }}>{chart.yongGua}（{chart.yongElement}）</b>——所问之事 / 对方 / 外境。</p>
@@ -563,7 +582,7 @@ export function MeihuaApp() {
                 </StepCard>
 
                 {/* ⑥ 体用生克 */}
-                <StepCard step={STEPS[5]} open={isOpen(6)} onToggle={() => toggle(6)} ask={askFor(6)}>
+                <StepCard step={steps[5]} open={isOpen(6)} onToggle={() => toggle(6)} ask={askFor(6)}>
                   <Teach title="这一步怎么断？">
                     <p>以体为「我」，看用对体的五行关系，全梅花只此五式：<b>用生体（大吉）· 比和（吉）· 体克用（小吉）· 体生用（耗泄小凶）· 用克体（大凶）</b>。</p>
                   </Teach>
@@ -579,7 +598,7 @@ export function MeihuaApp() {
                 </StepCard>
 
                 {/* ⑦ 卦气旺衰 */}
-                <StepCard step={STEPS[6]} open={isOpen(7)} onToggle={() => toggle(7)} ask={askFor(7)}>
+                <StepCard step={steps[6]} open={isOpen(7)} onToggle={() => toggle(7)} ask={askFor(7)}>
                   <Teach title="这一步怎么看？">
                     <p>月建 <b>{chart.monthBranch}</b> 属<b>{chart.season}</b>（{chart.season === '四季月' ? '土' : ''}令）：当令者旺、令生者相、生令者休、克令者囚、令克者死。</p>
                     <p>体卦{chart.tiGua}({chart.tiElement}) → <b>{chart.tiWang}</b>；用卦{chart.yongGua}({chart.yongElement}) → <b>{chart.yongWang}</b>。<b>体旺方能担事、体弱吉也打折</b>；用旺则事情势大，用衰则事情难成气候。</p>
@@ -601,7 +620,7 @@ export function MeihuaApp() {
                 </StepCard>
 
                 {/* ⑧ 类象取事 */}
-                <StepCard step={STEPS[7]} open={isOpen(8)} onToggle={() => toggle(8)} ask={askFor(8)}>
+                <StepCard step={steps[7]} open={isOpen(8)} onToggle={() => toggle(8)} ask={askFor(8)}>
                   <Teach title="这一步怎么取？">
                     <p>体用生克定吉凶之后，<b>具体「应什么事、应什么人」靠万物类象</b>：从体卦、用卦、互卦、变卦的人物/事物/方位/身体里，挑与所问之事贴切的象来读。下方面板是本卦相关各卦的类象速查。</p>
                   </Teach>
@@ -615,7 +634,7 @@ export function MeihuaApp() {
                 </StepCard>
 
                 {/* ⑨ 应期推断 */}
-                <StepCard step={STEPS[8]} open={isOpen(9)} onToggle={() => toggle(9)} ask={askFor(9)}>
+                <StepCard step={steps[8]} open={isOpen(9)} onToggle={() => toggle(9)} ask={askFor(9)}>
                   <Teach title="这一步怎么推？">
                     <p>经典卦数法：<b>主卦上数{chart.ben.upper === '坤' ? 8 : XIANTIAN[chart.ben.upper]}＋下数{chart.ben.lower === '坤' ? 8 : XIANTIAN[chart.ben.lower]}＋动爻数{chart.moving}＝{chart.yingqiNum}</b>，此数可应日、应月、应年（视事情大小定单位）。</p>
                     <p>迟速看旺衰：体卦{chart.tiWang}、用卦{chart.yongWang}——<b>旺则应速、衰则应迟</b>；用生体而体旺者，事常应期而至；体衰受克者，多延缓或不成。互卦数、变卦数可推中间节点与收官之时（见经典区）。</p>
@@ -636,7 +655,7 @@ export function MeihuaApp() {
                 </StepCard>
 
                 {/* ⑩ 综合断卦 */}
-                <StepCard step={STEPS[9]} open={isOpen(10)} onToggle={() => toggle(10)} ask={askFor(10)}>
+                <StepCard step={steps[9]} open={isOpen(10)} onToggle={() => toggle(10)} ask={askFor(10)}>
                   <AiVerdict
                     systemPrompt={buildMeihuaReadingPrompt()}
                     guaContext={ctx}
@@ -651,39 +670,38 @@ export function MeihuaApp() {
             </section>
 
             <section className="panel p-4">
-              <div className="section-head"><span className="num text-base">肆</span><span className="title">复盘本 · 应验追踪</span></div>
+              <div className="section-head"><span className="num text-base">{t('num.4')}</span><span className="title">{t('common.notebook')}</span></div>
               <Notebook type="meihua" makeCurrent={makeNoteDraft} onLoad={loadNote} />
             </section>
 
             <footer className="text-[10px] text-[#6f6a58] leading-relaxed border-t border-[#3a2f1e] pt-3 pb-6">
-              说明：本工具依据{MEIHUA_BOOKS.map((b) => b.name).join('、')}；年月日时起卦用浏览器内建中华农历换算（极少数环境不支持时按公历月日代算并注明）。
-              卦气旺衰按月建五行，节气采用通用近似（误差±1天），交节当日请自行核对。梅花易数是古人取象比类的思维模型，供学习研究参考。
+              {fmt(t('meihua.footer'), { MEIHUA_BOOKS: MEIHUA_BOOKS.map((b) => b.name).join('、') })}
             </footer>
 
             {/* 全局助教 */}
             {tutorOpen ? (
               <section className="fixed bottom-4 right-4 z-50 w-[380px] max-w-[92vw] shadow-2xl rounded-xl overflow-hidden border border-[#c9a962]/30">
                 <div className="flex items-center justify-between bg-gradient-to-b from-[#e3c98a] to-[#b08d48] text-[#1a1408] px-3.5 py-2.5">
-                  <span className="text-xs font-bold flex items-center gap-1.5 tracking-wider"><GraduationCap size={14} /> 梅花助教 · AI</span>
+                  <span className="text-xs font-bold flex items-center gap-1.5 tracking-wider"><GraduationCap size={14} /> {t('meihua.tutorTitle')}</span>
                   <button onClick={() => setTutorOpen(false)}><X size={15} /></button>
                 </div>
                 <TutorPanel
                   systemPrompt={buildMeihuaSystemPrompt()}
                   guaContext={ctx}
-                  placeholder="就当前梅花卦或体用/类象/起法自由提问…"
+                  placeholder={t('meihua.tutorPlaceholder')}
                   height="h-80"
                 />
               </section>
             ) : (
               <button onClick={() => setTutorOpen(true)}
                 className="fixed bottom-4 right-4 z-50 btn-gold px-5 py-2.5 text-sm tracking-wider">
-                <GraduationCap size={16} /> 问助教
+                <GraduationCap size={16} /> {t('common.askTutor')}
               </button>
             )}
           </>
         ) : (
           <div className="bg-red-400/10 border border-red-400/25 text-red-700 rounded-lg p-4 text-sm">
-            起卦参数不足或输入有误——请检查当前起卦方式所需的参数（带 * 为必填）。
+            {t('meihua.error')}
           </div>
         )}
       </div>

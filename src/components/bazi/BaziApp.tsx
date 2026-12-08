@@ -14,6 +14,8 @@ import { StepAsk, TutorPanel, AiVerdict } from '../liuyao/TutorChat';
 import { SolarTimeInput, type PlaceSel } from '../geo/SolarTimeInput';
 import { ScreenshotImport } from '../ScreenshotImport';
 import { Notebook } from '../Notebook';
+import { useI18n } from '../../lib/i18n';
+import type { Lang } from '../../lib/i18n/lang';
 import type { NoteRecord, BaziPayload } from '../../lib/notebook';
 import { DEFAULT_PLACE, cityAt } from '../../lib/geo/cities';
 import { solarCorrection, dateTimeOf } from '../../lib/geo/solarTime';
@@ -78,22 +80,40 @@ function Teach({ title, children }: { title: string; children: React.ReactNode }
 }
 
 interface StepDef { no: number; title: string; subtitle: string }
-const STEPS: StepDef[] = [
-  { no: 1, title: '日主定性', subtitle: '十天干性情 · 天赋底色' },
-  { no: 2, title: '月令环境', subtitle: '季节寒暖 · 调候伏笔' },
-  { no: 3, title: '强弱判断', subtitle: '得令50 · 得地30 · 得势20' },
-  { no: 4, title: '取用神', subtitle: '扶抑 → 调候 → 通关 → 顺势' },
-  { no: 5, title: '用神质检', subtitle: '局里有吗 · 有根吗 · 受伤吗' },
-  { no: 6, title: '定格局', subtitle: '先查外格 · 再取正格 · 成败救应' },
-  { no: 7, title: '十神读人', subtitle: '十神 × 宫位 · 内外分看' },
-  { no: 8, title: '刑冲合害', subtitle: '机关引线 · 紧贴力大' },
-  { no: 9, title: '神煞标注', subtitle: '应象润色 · 不定吉凶' },
-  { no: 10, title: '排大运', subtitle: '阳男阴女顺 · 三天折一年' },
-  { no: 11, title: '大运分析', subtitle: '喜忌定调 · 合冲找引爆点' },
-  { no: 12, title: '流年应期', subtitle: '逢值冲动合动 · 填实凑齐' },
-  { no: 13, title: '流月细化', subtitle: '应期到月' },
-  { no: 14, title: '综合论命', subtitle: 'AI 完整解读 · 过去与未来' },
-];
+const STEPS: Record<Lang, StepDef[]> = {
+  zh: [
+    { no: 1, title: '日主定性', subtitle: '十天干性情 · 天赋底色' },
+    { no: 2, title: '月令环境', subtitle: '季节寒暖 · 调候伏笔' },
+    { no: 3, title: '强弱判断', subtitle: '得令50 · 得地30 · 得势20' },
+    { no: 4, title: '取用神', subtitle: '扶抑 → 调候 → 通关 → 顺势' },
+    { no: 5, title: '用神质检', subtitle: '局里有吗 · 有根吗 · 受伤吗' },
+    { no: 6, title: '定格局', subtitle: '先查外格 · 再取正格 · 成败救应' },
+    { no: 7, title: '十神读人', subtitle: '十神 × 宫位 · 内外分看' },
+    { no: 8, title: '刑冲合害', subtitle: '机关引线 · 紧贴力大' },
+    { no: 9, title: '神煞标注', subtitle: '应象润色 · 不定吉凶' },
+    { no: 10, title: '排大运', subtitle: '阳男阴女顺 · 三天折一年' },
+    { no: 11, title: '大运分析', subtitle: '喜忌定调 · 合冲找引爆点' },
+    { no: 12, title: '流年应期', subtitle: '逢值冲动合动 · 填实凑齐' },
+    { no: 13, title: '流月细化', subtitle: '应期到月' },
+    { no: 14, title: '综合论命', subtitle: 'AI 完整解读 · 过去与未来' },
+  ],
+  en: [
+    { no: 1, title: 'Day master', subtitle: 'The temperament of the ten stems' },
+    { no: 2, title: 'Month command', subtitle: 'Season and climate, the seed of climate adjustment' },
+    { no: 3, title: 'Strength', subtitle: 'Command 50, roots 30, support 20' },
+    { no: 4, title: 'Choosing the useful god', subtitle: 'Support or restrain, climate, mediation, following' },
+    { no: 5, title: 'Checking the useful god', subtitle: 'Present? Rooted? Harmed?' },
+    { no: 6, title: 'Pattern', subtitle: 'Outer patterns first, then the regular pattern' },
+    { no: 7, title: 'Reading people with the ten gods', subtitle: 'Ten gods by palace, inner and outer' },
+    { no: 8, title: 'Punishments, clashes, combinations, harms', subtitle: 'Triggers, the closer the stronger' },
+    { no: 9, title: 'Spirits', subtitle: 'Colour, not verdicts' },
+    { no: 10, title: 'Luck pillars', subtitle: 'Forward for yang male and yin female, three days to a year' },
+    { no: 11, title: 'Luck-pillar analysis', subtitle: 'Tone from likes and dislikes, triggers from clashes and combinations' },
+    { no: 12, title: 'Annual timing', subtitle: 'Value, clash, movement, combination, filling' },
+    { no: 13, title: 'Monthly refinement', subtitle: 'Timing down to the month' },
+    { no: 14, title: 'The complete reading', subtitle: 'Complete AI reading, past and future' },
+  ],
+};
 
 function StepCard({ step, open, onToggle, ask, children }: {
   step: StepDef; open: boolean; onToggle: () => void; ask: React.ReactNode; children: React.ReactNode;
@@ -123,6 +143,8 @@ const SEASON_OF: Record<string, string> = { 寅: '春', 卯: '春', 辰: '春末
 const ZHEN_CLS = { 真: 'bg-emerald-400/15 text-emerald-300', 假: 'bg-amber-400/15 text-amber-300', 存疑: 'bg-[#242b49] text-[#b0a78c]' } as const;
 
 export function BaziApp() {
+  const { lang, t } = useI18n();
+  const steps = STEPS[lang];
   const [mode, setMode] = useState<'date' | 'manual'>('date'); // date=生辰排盘 / manual=干支直排
   const [date, setDate] = useState('2000-01-01');
   const [time, setTime] = useState('12:00'); // 钟表时间（北京时间）
@@ -169,13 +191,13 @@ export function BaziApp() {
   const isOpen = (n: number) => openSteps.includes(n);
 
   if (!chart || !analysis) {
-    return <div className="bg-red-400/10 border border-red-400/25 text-red-700 rounded-lg p-4 text-sm">{manualErr || '出生时间有误，无法排盘。'}</div>;
+    return <div className="bg-red-400/10 border border-red-400/25 text-red-700 rounded-lg p-4 text-sm">{manualErr || t('bazi.error')}</div>;
   }
   const { yong, dy, ln, ly } = analysis;
 
   const ctx = buildBaziContext(chart, focus);
   const askFor = (n: number) => (
-    <StepAsk stepNo={n} stepTitle={STEPS[n - 1].title} systemPrompt={buildBaziSystemPrompt(n)} guaContext={ctx} />
+    <StepAsk stepNo={n} stepTitle={steps[n - 1].title} systemPrompt={buildBaziSystemPrompt(n)} guaContext={ctx} />
   );
   const zone = (n: number) => <StepZones knowledge={BAZI_STEP_KNOWLEDGE[n]} />;
 
@@ -228,7 +250,7 @@ export function BaziApp() {
       <main className="max-w-7xl mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-5 lg:flex-1 lg:min-h-0 lg:overflow-hidden">
         {/* 左：输入 */}
         <aside className="panel p-4 lg:h-full lg:overflow-y-auto">
-          <div className="section-head"><span className="num text-base">壹</span><span className="title">排盘输入</span></div>
+          <div className="section-head"><span className="num text-base">{t('num.1')}</span><span className="title">{t('bazi.input')}</span></div>
           <div className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-[#c8bd9c] mb-1.5">输入方式</label>
@@ -320,12 +342,12 @@ export function BaziApp() {
           <section className="panel p-4">
             <div className="flex items-baseline justify-between mb-3 flex-wrap gap-2">
               <div className="section-head !mb-0">
-                <span className="num text-base">贰</span>
-                <span className="title">命盘 · {chart.genderLabel} · 日主 {chart.dayMaster}{chart.dayMasterElement}（{chart.strength.label}）</span>
+                <span className="num text-base">{t('num.2')}</span>
+                <span className="title">{t('bazi.chart')} · {chart.genderLabel} · {t('bazi.dayMaster')} {chart.dayMaster}{chart.dayMasterElement}（{chart.strength.label}）</span>
                 <span className="text-xs font-bold bg-gradient-to-b from-[#e3c98a] to-[#b08d48] text-[#1a1408] rounded-full px-2.5 py-0.5 align-middle">{chart.geju.name}</span>
                 {chart.waige.length > 0 && (
                   <span className="text-xs font-bold border border-[#8ea4d0]/50 text-[#8ea4d0] rounded-full px-2.5 py-0.5 align-middle ml-1">
-                    外格候选：{chart.waige[0].name}（{chart.waige[0].zhen}）
+                    {t('bazi.waige')}{chart.waige[0].name}（{chart.waige[0].zhen}）
                   </span>
                 )}
               </div>
@@ -445,12 +467,12 @@ export function BaziApp() {
 
           {/* 十三步教学流程 + 综合论命 */}
           <section className="space-y-3">
-            <div className="section-head"><span className="num text-base">叁</span><span className="title">十三步研习工作流</span>
-              <span className="text-[10px] font-normal text-[#6f6a58] ml-2">每步双区：<span className="text-[#d4b578]">经典区</span>（典籍原文+白话解读）· <span className="text-[#8ea4d0]">实战区</span>（派别用法·典籍外补充）</span>
+            <div className="section-head"><span className="num text-base">{t('num.3')}</span><span className="title">{t('bazi.workflow')}</span>
+              <span className="text-[10px] font-normal text-[#6f6a58] ml-2">{t('bazi.workflowHint1')}<span className="text-[#d4b578]">{t('bazi.zoneClassic')}</span>{t('bazi.workflowHint2')}<span className="text-[#8ea4d0]">{t('bazi.zonePractice')}</span>{t('bazi.workflowHint3')}</span>
             </div>
 
             {/* ① 日主定性 */}
-            <StepCard step={STEPS[0]} open={isOpen(1)} onToggle={() => toggle(1)} ask={askFor(1)}>
+            <StepCard step={steps[0]} open={isOpen(1)} onToggle={() => toggle(1)} ask={askFor(1)}>
               <Teach title="命主的天赋底色是什么？">
                 <p>日干「{chart.dayMaster}」即命主自己。{chart.dayMaster}者，<b>{chart.dayMasterElement}之{['甲','丙','戊','庚','壬'].includes(chart.dayMaster) ? '阳' : '阴'}</b>——{STEM_NATURE[chart.dayMaster]}。</p>
                 <p>十天干性情速览：</p>
@@ -464,7 +486,7 @@ export function BaziApp() {
             </StepCard>
 
             {/* ② 月令环境 */}
-            <StepCard step={STEPS[1]} open={isOpen(2)} onToggle={() => toggle(2)} ask={askFor(2)}>
+            <StepCard step={steps[1]} open={isOpen(2)} onToggle={() => toggle(2)} ask={askFor(2)}>
               <Teach title="命主出生在什么气候里？">
                 <p>月支「{chart.ganzhi.monthBranch}」为<b>{SEASON_OF[chart.ganzhi.monthBranch]}季</b>，五行属{chart.pillars[1].branchElement}——月令是全局的司令，定了整个命盘的寒暖燥湿背景。</p>
                 <p>日主{chart.dayMaster}{dm}在月令的十二长生状态为「<b>{chart.pillars[1].dishi}</b>」，四季旺衰为「<b>{chart.strength.deling.verdict.split('，').pop()}</b>」。</p>
@@ -474,7 +496,7 @@ export function BaziApp() {
             </StepCard>
 
             {/* ③ 强弱判断 */}
-            <StepCard step={STEPS[2]} open={isOpen(3)} onToggle={() => toggle(3)} ask={askFor(3)}>
+            <StepCard step={steps[2]} open={isOpen(3)} onToggle={() => toggle(3)} ask={askFor(3)}>
               <div className="flex items-center gap-4 mb-3 border border-[#32281a] rounded-lg bg-[#1d1912] px-4 py-3">
                 <div className="text-center shrink-0">
                   <div className="text-2xl font-bold" style={{ fontFamily: '"Songti SC",serif' }}>{chart.strength.total}<span className="text-xs text-[#6f6a58]">/100</span></div>
@@ -508,7 +530,7 @@ export function BaziApp() {
             </StepCard>
 
             {/* ④ 取用神（四通道） */}
-            <StepCard step={STEPS[3]} open={isOpen(4)} onToggle={() => toggle(4)} ask={askFor(4)}>
+            <StepCard step={steps[3]} open={isOpen(4)} onToggle={() => toggle(4)} ask={askFor(4)}>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-3">
                 {yong.channels.map((ch) => (
                   <div key={ch.name} className={`border rounded-lg px-3 py-2 ${ch.active ? 'border-[#c9a962] bg-[#2c2417]' : 'border-[#32281a] bg-[#1d1912]'}`}>
@@ -540,7 +562,7 @@ export function BaziApp() {
             </StepCard>
 
             {/* ⑤ 用神质检 */}
-            <StepCard step={STEPS[4]} open={isOpen(5)} onToggle={() => toggle(5)} ask={askFor(5)}>
+            <StepCard step={steps[4]} open={isOpen(5)} onToggle={() => toggle(5)} ask={askFor(5)}>
               <div className="space-y-2 mb-3">
                 {yong.quality.map((q) => (
                   <div key={q.q} className="border border-[#32281a] rounded-lg bg-[#1d1912] px-3 py-2 flex gap-2">
@@ -559,7 +581,7 @@ export function BaziApp() {
             </StepCard>
 
             {/* ⑥ 定格局 */}
-            <StepCard step={STEPS[5]} open={isOpen(6)} onToggle={() => toggle(6)} ask={askFor(6)}>
+            <StepCard step={steps[5]} open={isOpen(6)} onToggle={() => toggle(6)} ask={askFor(6)}>
               {/* 正格推演 */}
               <div className="border border-[#32281a] rounded-lg bg-[#1d1912] px-3 py-2 mb-3">
                 <div className="text-xs font-bold text-[#c8bd9c] mb-1.5">
@@ -634,7 +656,7 @@ export function BaziApp() {
             </StepCard>
 
             {/* ⑦ 十神读人 */}
-            <StepCard step={STEPS[6]} open={isOpen(7)} onToggle={() => toggle(7)} ask={askFor(7)}>
+            <StepCard step={steps[6]} open={isOpen(7)} onToggle={() => toggle(7)} ask={askFor(7)}>
               <Teach title="十神 × 宫位怎么读人？">
                 <p><b>干透 = 外显行为</b>（别人看得见的样子），<b>支藏 = 内在动机</b>（藏在心里的算盘）。十神落在哪个宫位，就应验在哪个领域：</p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-1">
@@ -653,7 +675,7 @@ export function BaziApp() {
             </StepCard>
 
             {/* ⑧ 刑冲合害 */}
-            <StepCard step={STEPS[7]} open={isOpen(8)} onToggle={() => toggle(8)} ask={askFor(8)}>
+            <StepCard step={steps[7]} open={isOpen(8)} onToggle={() => toggle(8)} ask={askFor(8)}>
               {chart.relations.length ? (
                 <div className="space-y-1.5 mb-3">
                   {chart.relations.map((r, i) => {
@@ -680,7 +702,7 @@ export function BaziApp() {
             </StepCard>
 
             {/* ⑨ 神煞标注 */}
-            <StepCard step={STEPS[8]} open={isOpen(9)} onToggle={() => toggle(9)} ask={askFor(9)}>
+            <StepCard step={steps[8]} open={isOpen(9)} onToggle={() => toggle(9)} ask={askFor(9)}>
               <Teach title="神煞怎么用才不跑偏？">
                 <p>神煞是<b>应象的润色笔，不是定吉凶的判官</b>——「只润色不定性，组合有根才显灵」。如天乙贵人须身旺有根方能得力；桃花本身无吉凶，落在夫妻宫逢合才应婚恋。</p>
                 <p>空亡{chart.kong.join('')}：空者，虚而不实——喜神逢空减力、忌神逢空反吉；空亡之字待流年「填实」（值年）或「冲实」而应事。</p>
@@ -710,7 +732,7 @@ export function BaziApp() {
             </StepCard>
 
             {/* ⑩ 排大运 */}
-            <StepCard step={STEPS[9]} open={isOpen(10)} onToggle={() => toggle(10)} ask={askFor(10)}>
+            <StepCard step={steps[9]} open={isOpen(10)} onToggle={() => toggle(10)} ask={askFor(10)}>
               <Teach title="大运怎么排？">
                 <p>① <b>定顺逆</b>：阳年生男、阴年生女<b>顺行</b>；阴年生男、阳年生女<b>逆行</b>。本造年干「{chart.ganzhi.year[0]}」（{['甲','丙','戊','庚','壬'].includes(chart.ganzhi.year[0]) ? '阳' : '阴'}）· {chart.gender === 'male' ? '男' : '女'}命 → <b>{chart.dayunDir}</b>。</p>
                 <p>② <b>起运数</b>：{chart.qiyunNote}。</p>
@@ -728,7 +750,7 @@ export function BaziApp() {
             </StepCard>
 
             {/* ⑪ 大运分析 */}
-            <StepCard step={STEPS[10]} open={isOpen(11)} onToggle={() => toggle(11)} ask={askFor(11)}>
+            <StepCard step={steps[10]} open={isOpen(11)} onToggle={() => toggle(11)} ask={askFor(11)}>
               <Teach title="每步运过五关（教学简化版）">
                 <p>① 干支分看（干主事、支主力）→ ② 翻十神（定十年主题）→ ③ 对喜忌（定吉凶基调）→ ④ 与原局合冲（找引爆点）→ ⑤ 叠神煞（润色应象）。下方已按本盘用神（{yong.yongshen.join('、')}）逐运分析：</p>
               </Teach>
@@ -754,7 +776,7 @@ export function BaziApp() {
             </StepCard>
 
             {/* ⑫ 流年应期 */}
-            <StepCard step={STEPS[11]} open={isOpen(12)} onToggle={() => toggle(12)} ask={askFor(12)}>
+            <StepCard step={steps[11]} open={isOpen(12)} onToggle={() => toggle(12)} ask={askFor(12)}>
               <Teach title="七大触发机制（原局为库，岁运为引）">
                 <p><b>逢值</b>（流年干支=原局干支，伏吟引动）· <b>冲动</b>（岁支冲原局支）· <b>合动</b>（岁支合原局支）· <b>填实空亡</b>（空字逢值则实）· <b>凑齐刑合</b>（补齐三刑/三合缺脚）· <b>岁运并临 / 天克地冲</b>（大事信号）· <b>流年十神</b>（定当年主题）。剧情要看连续几年的起承转合，灰色为过去年份——可用来反推验证。</p>
               </Teach>
@@ -779,7 +801,7 @@ export function BaziApp() {
             </StepCard>
 
             {/* ⑬ 流月细化 */}
-            <StepCard step={STEPS[12]} open={isOpen(13)} onToggle={() => toggle(13)} ask={askFor(13)}>
+            <StepCard step={steps[12]} open={isOpen(13)} onToggle={() => toggle(13)} ask={askFor(13)}>
               <Teach title="应期到月就够了">
                 <p>流年定下当年主题后，年内再找<b>冲合应事之字的月份</b>——月支冲动/合动原局或太岁之支的月份，就是事情兑现的月份。以下是 {nowYear} 年（{ly.length ? '有引动的月份' : '无引动'}）：</p>
               </Teach>
@@ -800,7 +822,7 @@ export function BaziApp() {
             </StepCard>
 
             {/* ⑭ 综合论命 */}
-            <StepCard step={STEPS[13]} open={isOpen(14)} onToggle={() => toggle(14)} ask={askFor(14)}>
+            <StepCard step={steps[13]} open={isOpen(14)} onToggle={() => toggle(14)} ask={askFor(14)}>
               <AiVerdict
                 systemPrompt={buildBaziReadingPrompt()}
                 guaContext={ctx}
@@ -815,7 +837,7 @@ export function BaziApp() {
 
           {/* 领域速查 */}
           <section>
-            <div className="section-head"><span className="num text-base">肆</span><span className="title">领域速查 · 看事公式</span></div>
+            <div className="section-head"><span className="num text-base">{t('num.4')}</span><span className="title">{t('bazi.domain')}</span></div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
               {DOMAIN_TABLE.map(([domain, look, formula]) => (
                 <div key={domain} className="border border-[#32281a] rounded px-3 py-2 bg-[#1d1912]">
@@ -829,7 +851,7 @@ export function BaziApp() {
 
           {/* 互洽清单 */}
           <section>
-            <div className="section-head"><span className="num text-base">伍</span><span className="title">下断语前的互洽清单</span></div>
+            <div className="section-head"><span className="num text-base">{t('num.5')}</span><span className="title">{t('bazi.crosscheck')}</span></div>
             <div className="border border-[#32281a] rounded-lg bg-[#1d1912] px-3 py-2.5 space-y-1.5">
               {CROSS_CHECK.map((c, i) => (
                 <div key={i} className="text-[11px] text-[#a89f86] leading-snug">□ {c}</div>
@@ -842,7 +864,7 @@ export function BaziApp() {
 
           {/* 歌诀 */}
           <section>
-            <div className="section-head"><span className="num text-base">陆</span><span className="title">流程背诵歌诀</span></div>
+            <div className="section-head"><span className="num text-base">{t('num.6')}</span><span className="title">{t('bazi.verse')}</span></div>
             <div className="border border-[#32281a] rounded-lg bg-[#1d1912] px-4 py-3 grid grid-cols-1 md:grid-cols-3 gap-x-4 gap-y-1">
               {VERSE.map((v) => (
                 <div key={v} className="text-xs text-[#e8e1cd] leading-relaxed" style={{ fontFamily: '"Songti SC",serif' }}>{v}</div>
@@ -852,7 +874,7 @@ export function BaziApp() {
 
           {/* 典籍速查 */}
           <section>
-            <div className="section-head"><span className="num text-base">柒</span><span className="title">八字典籍速查 · 解读依据</span></div>
+            <div className="section-head"><span className="num text-base">{t('num.7')}</span><span className="title">{t('bazi.books')}</span></div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
               {BAZI_BOOKS.map((b) => (
                 <div key={b.name} className="border border-[#32281a] rounded px-3 py-2 bg-[#1d1912]">
@@ -865,33 +887,32 @@ export function BaziApp() {
 
           {/* 复盘本 */}
           <section className="panel p-4">
-            <div className="section-head"><span className="num text-base">捌</span><span className="title">复盘本 · 应验追踪</span></div>
+            <div className="section-head"><span className="num text-base">{t('num.8')}</span><span className="title">{t('common.notebook')}</span></div>
             <Notebook type="bazi" makeCurrent={makeNoteDraft} onLoad={loadNote} />
           </section>
 
           <footer className="text-[10px] text-[#6f6a58] leading-relaxed border-t border-[#3a2f1e] pt-3 pb-6">
-            说明：本模块排盘规则（真太阳时经度修正与均时差、立春换年、节气换月、五虎遁五鼠遁、十神、藏干、地势自坐、神煞、胎元、纳音、旬空、月令取格、刑冲合害、大运顺逆与起运、流年流月引动）均出自子平法传统体系；
-            旺衰为得令50/得地30/得势20的教学量化模型，用神四通道与应期触发为教学简化判定；外格（从化专旺等）为启发式初筛，真格假格与细论须人工参看合化、通关与调候。每步「实战区」为命理师日常用法与派别经验，非经典原文，已与「经典区」分开展示。八字是传统术数的趋势参考，命好不如运好，运好不如心态好，具体人生抉择以现实努力与专业意见为准。
-          </footer>
+              {t('bazi.footer')}
+            </footer>
 
           {/* 全局助教 */}
           {tutorOpen ? (
             <section className="fixed bottom-4 right-4 z-50 w-[380px] max-w-[92vw] shadow-2xl rounded-xl overflow-hidden border border-[#c9a962]/30">
               <div className="flex items-center justify-between bg-gradient-to-b from-[#e3c98a] to-[#b08d48] text-[#1a1408] px-3.5 py-2.5">
-                <span className="text-xs font-bold flex items-center gap-1.5 tracking-wider"><GraduationCap size={14} /> 八字助教 · AI</span>
+                <span className="text-xs font-bold flex items-center gap-1.5 tracking-wider"><GraduationCap size={14} /> {t('bazi.tutorTitle')}</span>
                 <button onClick={() => setTutorOpen(false)}><X size={15} /></button>
               </div>
               <TutorPanel
                 systemPrompt={buildBaziSystemPrompt()}
                 guaContext={ctx}
-                placeholder="就当前命盘或典籍知识自由提问…"
+                placeholder={t('bazi.tutorPlaceholder')}
                 height="h-80"
               />
             </section>
           ) : (
             <button onClick={() => setTutorOpen(true)}
               className="fixed bottom-4 right-4 z-50 btn-gold px-5 py-2.5 text-sm tracking-wider">
-              <GraduationCap size={16} /> 问助教
+              <GraduationCap size={16} /> {t('common.askTutor')}
             </button>
           )}
         </div>

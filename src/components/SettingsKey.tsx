@@ -8,6 +8,7 @@ import {
   DEFAULT_ENDPOINT, DEFAULT_MODEL,
   type TutorConfig,
 } from './liuyao/TutorChat';
+import { useI18n } from '../lib/i18n';
 
 const PRESETS: { name: string; endpoint: string; model: string; hint: string }[] = [
   { name: 'Kimi K3（默认）', endpoint: DEFAULT_ENDPOINT, model: DEFAULT_MODEL, hint: 'kimi.com 控制台获取 Key，支持视觉' },
@@ -22,6 +23,7 @@ function maskKey(k: string): string {
 }
 
 export function TutorSettings() {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [serverKey, setServerKey] = useState<boolean | null>(null);
   const [saved, setSaved] = useState<TutorConfig | null>(() => getTutorConfig());
@@ -125,7 +127,7 @@ export function TutorSettings() {
     <>
       <button
         onClick={() => setOpen(true)}
-        title="助教模型设置"
+        title={t('settings.title')}
         className="flex items-center justify-center w-9 h-9 rounded-full border border-[#c9a962]/35 text-[#c9a962] hover:bg-[#c9a962]/10 hover:border-[#c9a962]/60 transition-colors"
       >
         <Settings size={16} />
@@ -146,7 +148,7 @@ export function TutorSettings() {
               <div className="flex items-center gap-2.5">
                 <Cpu size={16} className="text-[#c9a962]" />
                 <span className="font-bold tracking-[0.2em] text-[#ecdfc0]" style={{ fontFamily: '"Songti SC","STSong",serif' }}>
-                  助教模型设置
+                  {t('settings.title')}
                 </span>
               </div>
               <button onClick={() => setOpen(false)} className="text-[#8d8670] hover:text-[#c9a962] transition-colors">

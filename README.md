@@ -81,6 +81,24 @@ src/
 └── data/                # 六十四卦数据
 ```
 
+## 双语与可索引落地页
+
+- **语言切换**：默认中文。顶栏「中文 / EN」切换外壳、导航与模块标题层文案，并同步 `<html lang>` 与文档标题；选择记在本机 `localStorage`（键 `yarrow-pro-lang`）。英文深链 `/pro/?lang=en#qimen` 启动后写入本机并清掉 URL 参数（保留 hash 路由）。典籍原文、盘面数据与步骤教学内容保持中文，不做机器翻译。
+- **落地页**：真实路径上的静态 HTML，不跑 JS 也能读；每页有独立的 `title` / `description` / canonical / hreflang（`en`、`zh-CN`、`x-default`）/ OG / JSON-LD（`SoftwareApplication` + `FAQPage`）：
+
+| 中文 | 英文 |
+|---|---|
+| `/pro/`（总览，嵌在应用外壳里） | `/pro/en` |
+| `/pro/liuyao` | `/pro/en/liuyao` |
+| `/pro/bazi` | `/pro/en/bazi` |
+| `/pro/qimen` | `/pro/en/qimen` |
+| `/pro/meihua` | `/pro/en/meihua` |
+| `/pro/almanac` | `/pro/en/almanac` |
+
+- **生成方式**：`scripts/landings/` 在 `vite build` 时产出。`transformIndexHtml` 给 `dist/index.html` 换上总览页的 SEO 标签并嵌入总览内容（无 JS 时可见；有 JS 时由 `.js #pro-landing{display:none}` 隐藏、应用挂载后移除，应用内由「关于专业版」面板承接同一份文案）；`closeBundle` 写出其余 11 个落地页与 `sitemap.xml`。全程本地字符串渲染，不起浏览器、不联网，输出只取决于仓库内容。
+- **文案来源**：`src/landings/`（应用与生成器共用一份）。事实取自站内既有数据与文案（README、各模块 knowledge / constants、页脚说明）；典籍引文保持中文原文并附解读。
+- **验证**：`npm test`（`tests/landings.test.ts`、`tests/i18n.test.ts`）、`npm run test:e2e`（`e2e/i18n.spec.ts`）。`node scripts/serve-check.mjs` 按线上路由形态（`/pro` 前缀、目录索引、Edge API）提供构建产物，便于用 curl 逐项核对。
+
 ## 说明与免责
 
 - 节气换月采用通用近似公式（误差 ±1 天），交节当日请自行核对月建
