@@ -65,6 +65,15 @@ export const LANDING_PAGES_ZH: LandingPagesByLang = {
             '「必背歌诀速查」汇总卷一、卷三、卷四的装卦与用神口诀。「复盘本」把当前卦存入本机，事后回填应验结果并一键载回。AI 助教可针对任意一步提问。',
           ],
         },
+        {
+          id: 'public-guides',
+          heading: '继续阅读公开指南',
+          items: [
+            { term: '动爻：6、7、8、9', text: '先理解变爻规则并使用简版六值计算器，再进入完整纳甲分析。', href: 'https://www.yarrow.life/zh/guides/changing-lines-explained' },
+            { term: '什么是六爻？', text: '在公开编辑指南中复习六爻方法、历史与可复现的解卦示例。', href: 'https://www.yarrow.life/zh/guides/what-is-liuyao' },
+            { term: '方法论与边界', text: '了解雅若如何区分确定性排盘、传统解释与预测声明。', href: 'https://www.yarrow.life/zh/methodology' },
+          ],
+        },
       ],
       quote: {
         source: '卷一·第三十八课',

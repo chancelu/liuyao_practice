@@ -67,6 +67,15 @@ export const LANDING_PAGES_EN: LandingPagesByLang = {
             'A quick-reference panel collects the verses to memorise from Volumes 1, 3 and 4 on chart assembly and the useful line. The outcome notebook saves the current hexagram in this browser so you can record later whether the reading came true and reload it in one click. The AI tutor can be asked about any step.',
           ],
         },
+        {
+          id: 'public-guides',
+          heading: 'Continue with the public guides',
+          items: [
+            { term: 'Changing lines: 6, 7, 8, 9', text: 'Learn the transformation rule and use the simpler six-value calculator before moving into full Najia analysis.', href: 'https://www.yarrow.life/guides/changing-lines-explained' },
+            { term: 'What is Liu Yao divination?', text: 'Review the method, history and a reproducible reading example in the public editorial guide.', href: 'https://www.yarrow.life/guides/what-is-liuyao' },
+            { term: 'Methodology and limitations', text: 'See how Yarrow separates deterministic charting from interpretation and predictive claims.', href: 'https://www.yarrow.life/methodology' },
+          ],
+        },
       ],
       quote: {
         source: 'Course Vol. 1, Lesson 38',
