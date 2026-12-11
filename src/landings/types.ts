@@ -10,6 +10,12 @@ export interface LandingItem {
   slug?: LandingSlug;
   /** 外部或站内固定链接（给出时优先于 slug） */
   href?: string;
+  /** 六爻九步知识层编号；用于稳定锚点和可复核的来源/示例区 */
+  knowledgeStep?: number;
+  /** 固定教学示例，不是用户卦例或结果声明 */
+  example?: string;
+  /** 实务/派别边界；英文页需显式提供，避免裸出未翻译中文 */
+  practice?: string;
 }
 
 export interface LandingSection {

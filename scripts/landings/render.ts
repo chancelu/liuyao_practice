@@ -17,6 +17,7 @@ import {
 } from '../../src/landings/paths';
 import type { LandingItem, LandingPage } from '../../src/landings/types';
 import { escapeHtml, jsonLd } from './text';
+import { LIUYAO_STEP_KNOWLEDGE } from '../../src/lib/liuyao/knowledge';
 
 interface ChromeText {
   skip: string;
@@ -72,12 +73,31 @@ function itemHref(item: LandingItem, lang: Lang): string | null {
 function renderItems(items: LandingItem[], lang: Lang, ordered = false): string {
   const tag = ordered ? 'ol' : 'ul';
   const lis = items
-    .map((item) => {
+    .map((item, index) => {
       const href = itemHref(item, lang);
       const term = item.term ? (href ? `<a class="pl-term" href="${escapeHtml(href)}">${escapeHtml(item.term)}</a>` : `<b class="pl-term">${escapeHtml(item.term)}</b>`) : '';
       const sep = term && item.text ? (ordered ? ' — ' : lang === 'zh' ? '：' : ': ') : '';
       const text = item.text ? `<span>${escapeHtml(item.text)}</span>` : '';
-      return `<li>${term}${sep}${text}</li>`;
+      const stepId = ordered ? `pl-step-${index + 1}` : '';
+      let specimen = '';
+      if (ordered && item.knowledgeStep) {
+        const knowledge = LIUYAO_STEP_KNOWLEDGE[item.knowledgeStep];
+        const classic = knowledge?.classics[0];
+        if (classic) {
+          const practice = item.practice ?? (lang === 'zh' ? knowledge.practice[0]?.text : item.text);
+          specimen = [
+            '<details class="pl-step-specimen">',
+            `<summary>${escapeHtml(lang === 'zh' ? '查看典籍依据与固定示例' : 'View source and fixed teaching example')}</summary>`,
+            '<div class="pl-specimen-grid">',
+            `<div><b>${escapeHtml(lang === 'zh' ? '典籍区' : 'Classics')}</b><blockquote lang="zh-CN">「${escapeHtml(classic.quote)}」</blockquote><p>${escapeHtml(classic.source)}</p></div>`,
+            `<div><b>${escapeHtml(lang === 'zh' ? '实务区' : 'Practice')}</b><p>${escapeHtml(practice ?? '')}</p>${item.example ? `<p><b>${escapeHtml(lang === 'zh' ? '固定示例' : 'Fixed example')}:</b> ${escapeHtml(item.example)}</p>` : ''}</div>`,
+            '</div>',
+            `<p>${escapeHtml(lang === 'zh' ? '教学示例仅用于复核规则，不是客户记录或预测证明。' : 'A teaching fixture verifies the rule only; it is not a customer record or evidence of a predicted outcome.')}</p>`,
+            '</details>',
+          ].join('\n');
+        }
+      }
+      return `<li${stepId ? ` id="${stepId}"` : ''}>${term}${sep}${text}${specimen}</li>`;
     })
     .join('\n');
   return `<${tag} class="pl-list">\n${lis}\n</${tag}>`;
@@ -267,6 +287,13 @@ export function landingCss(scope = ''): string {
     `${s}.pl-list{margin:0;padding-left:1.4em}`,
     `${s}.pl-list li{margin:0 0 8px}`,
     `${s}.pl-list li:last-child{margin-bottom:0}`,
+    `${s}.pl-step-specimen{margin:12px 0 4px;padding-top:10px;border-top:1px solid rgba(201,169,98,.14)}`,
+    `${s}.pl-step-specimen summary{cursor:pointer;color:#c9a962;font-size:12px;line-height:1.7}`,
+    `${s}.pl-specimen-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px}`,
+    `${s}.pl-specimen-grid>div{padding:14px;border:1px solid rgba(201,169,98,.12);border-radius:8px;background:rgba(0,0,0,.12)}`,
+    `${s}.pl-specimen-grid blockquote{margin:10px 0;font-family:"Songti SC","STSong","SimSun",serif;line-height:1.9;color:#d4c294}`,
+    `${s}.pl-specimen-grid p{font-size:12px;line-height:1.8;color:#cfc6a9}`,
+    `@media (max-width:640px){${s}.pl-specimen-grid{grid-template-columns:1fr}}`,
     `${s}.pl-term{color:#e3c98a;font-weight:700}`,
     `${s}.pl-quote{margin:34px 0 0;padding:20px 24px;border-left:2px solid rgba(201,169,98,.5);border-radius:0 12px 12px 0;background:rgba(32,26,18,.7)}`,
     `${s}.pl-quote blockquote{margin:0;font-size:19px;line-height:1.9;color:#d4c294;font-family:"Songti SC","STSong","SimSun",serif}`,

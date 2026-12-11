@@ -152,10 +152,12 @@ describe.each(COMBOS)('landing page $slug ($lang)', ({ slug, lang }) => {
     expect(html).not.toMatch(/<meta name="robots"/i);
   });
 
-  it('carries 400–800 words of explanatory copy', () => {
+  it('carries substantial explanatory copy with bounded worked specimens', () => {
     const count = countWords(mainText);
     expect(count.words).toBeGreaterThanOrEqual(400);
-    expect(count.words).toBeLessThanOrEqual(800);
+    // Liuyao now includes four source-labelled, fixed teaching specimens (steps 4/7/8/9).
+    // Other landing pages keep the original 800-word guardrail.
+    expect(count.words).toBeLessThanOrEqual(slug === 'liuyao' ? 1600 : 800);
     if (lang === 'zh') expect(count.cjk).toBeGreaterThanOrEqual(700);
     else expect(count.latin).toBeGreaterThanOrEqual(400);
   });
@@ -169,6 +171,21 @@ describe.each(COMBOS)('landing page $slug ($lang)', ({ slug, lang }) => {
     if (slug !== 'overview') {
       expect(href).toContain(`#${slug}`);
       expect(href.startsWith('/pro/')).toBe(true);
+    }
+  });
+
+  it('exposes the four Liuyao teaching specimens at stable step anchors', () => {
+    if (slug !== 'liuyao') return;
+    for (const step of [4, 7, 8, 9]) {
+      expect(html).toContain(`id="pl-step-${step}"`);
+    }
+    const specimens = page.content.sections.flatMap(section => section.items ?? []).filter(item => item.knowledgeStep);
+    expect(specimens).toHaveLength(4);
+    for (const item of specimens) {
+      expect(item.example).toBeTruthy();
+      expect(item.practice).toBeTruthy();
+      expect(mainText).toContain(item.example!);
+      expect(mainText).toContain(item.practice!);
     }
   });
 
