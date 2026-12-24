@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, KeyRound, Trash2, CheckCircle2, ShieldCheck, Globe, Cpu, Loader2 } from 'lucide-react';
 import {
-  getTutorConfig, setTutorConfig, probeServerKey,
+  getTutorConfig, setTutorConfig, probeServerStatus,
   DEFAULT_ENDPOINT, DEFAULT_MODEL,
-  type TutorConfig,
+  type TutorConfig, type TutorServerStatus,
 } from './liuyao/TutorChat';
 import { useI18n } from '../lib/i18n';
 
@@ -24,7 +24,8 @@ function maskKey(k: string): string {
 
 export function TutorSettingsModal({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
-  const [serverKey, setServerKey] = useState<boolean | null>(null);
+  const [serverStatus, setServerStatus] = useState<TutorServerStatus | null>(null);
+  const serverKey = serverStatus ? serverStatus.serverKey : null;
   const [saved, setSaved] = useState<TutorConfig | null>(() => getTutorConfig());
   const [editing, setEditing] = useState(false);
   const [endpoint, setEndpoint] = useState('');
@@ -35,7 +36,7 @@ export function TutorSettingsModal({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     let alive = true;
-    probeServerKey().then((sv) => { if (alive) setServerKey(sv); });
+    probeServerStatus().then((st) => { if (alive) setServerStatus(st); });
     return () => { alive = false; };
   }, []);
 
@@ -143,9 +144,20 @@ export function TutorSettingsModal({ onClose }: { onClose: () => void }) {
 
         <div className="px-5 py-4 space-y-4 max-h-[70vh] overflow-y-auto">
           {/* 站点默认模型状态 */}
-          {serverKey === null ? (
+          {serverStatus === null ? (
             <p className="text-xs text-[#8d8670]">正在探测站点配置…</p>
-          ) : serverKey ? (
+          ) : serverStatus.serverKey && serverStatus.requiresLogin && !serverStatus.authenticated ? (
+            <div className="flex items-start gap-2.5 rounded-lg border border-[#c9a962]/25 bg-[#c9a962]/10 px-3.5 py-3">
+              <KeyRound size={15} className="text-[#c9a962] mt-0.5 shrink-0" />
+              <div className="text-xs leading-relaxed text-[#e3d2a4]">
+                <b className="text-[#f3dfa9]">站点默认助教需先登录</b>（防刷保护 · DeepSeek V4.1 Flash）——{' '}
+                <a href="/login?next=/pro" className="underline underline-offset-2 text-white hover:text-[#f3dfa9]">
+                  前往 Yarrow 主站登录 →
+                </a>
+                （同源自动解锁），或在下方填入你自己的 API Key。
+              </div>
+            </div>
+          ) : serverStatus.serverKey ? (
             <div className="flex items-start gap-2.5 rounded-lg border border-emerald-400/20 bg-emerald-400/5 px-3.5 py-3">
               <CheckCircle2 size={15} className="text-emerald-300 mt-0.5 shrink-0" />
               <div className="text-xs leading-relaxed text-[#9fc3ae]">

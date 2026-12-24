@@ -57,27 +57,52 @@ export function openTutorSettings() {
   window.dispatchEvent(new CustomEvent('open-tutor-settings'));
 }
 
-// —— 服务端 Key 探测：模块级缓存，全站只请求一次 ——
-let serverKeyCache: boolean | null = null;
-let serverKeyPromise: Promise<boolean> | null = null;
-export function probeServerKey(): Promise<boolean> {
-  if (serverKeyCache !== null) return Promise.resolve(serverKeyCache);
-  if (!serverKeyPromise) {
-    serverKeyPromise = fetch('/api/tutor', { method: 'GET' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => { serverKeyCache = !!j?.serverKey; return serverKeyCache; })
-      .catch(() => { serverKeyCache = false; return false; });
-  }
-  return serverKeyPromise;
+// —— 服务端状态探测：模块级缓存，全站只请求一次 ——
+export interface TutorServerStatus {
+  serverKey: boolean;
+  defaultModel: string;
+  requiresLogin: boolean;
+  authenticated: boolean;
 }
 
-/** 助教是否可用（服务端已配 Key 或本机已配置模型） */
+let serverStatusCache: TutorServerStatus | null = null;
+let serverStatusPromise: Promise<TutorServerStatus> | null = null;
+
+export function probeServerStatus(): Promise<TutorServerStatus> {
+  if (serverStatusCache !== null) return Promise.resolve(serverStatusCache);
+  if (!serverStatusPromise) {
+    serverStatusPromise = fetch('/api/tutor', { method: 'GET' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        serverStatusCache = {
+          serverKey: !!j?.serverKey,
+          defaultModel: typeof j?.defaultModel === 'string' ? j.defaultModel : DEFAULT_MODEL,
+          requiresLogin: !!j?.requiresLogin,
+          authenticated: !!j?.authenticated,
+        };
+        return serverStatusCache;
+      })
+      .catch(() => {
+        serverStatusCache = { serverKey: false, defaultModel: DEFAULT_MODEL, requiresLogin: false, authenticated: false };
+        return serverStatusCache;
+      });
+  }
+  return serverStatusPromise;
+}
+
+export function probeServerKey(): Promise<boolean> {
+  return probeServerStatus().then((s) => s.serverKey);
+}
+
+/** 助教是否可用（本机已配自定义模型，或服务端已配 Key 且满足登录门槛） */
 export function useTutorReady(): boolean | null {
-  const [ready, setReady] = useState<boolean | null>(serverKeyCache !== null ? (serverKeyCache || !!getTutorConfig()) : null);
+  const isAvailable = (s: TutorServerStatus) =>
+    !!getTutorConfig() || (s.serverKey && (!s.requiresLogin || s.authenticated));
+  const [ready, setReady] = useState<boolean | null>(serverStatusCache !== null ? isAvailable(serverStatusCache) : null);
   useEffect(() => {
     let alive = true;
-    probeServerKey().then((sv) => { if (alive) setReady(sv || !!getTutorConfig()); });
-    const onKeyChanged = () => probeServerKey().then((sv) => setReady(sv || !!getTutorConfig()));
+    probeServerStatus().then((s) => { if (alive) setReady(isAvailable(s)); });
+    const onKeyChanged = () => probeServerStatus().then((s) => setReady(isAvailable(s)));
     window.addEventListener('tutor-key-changed', onKeyChanged);
     return () => { alive = false; window.removeEventListener('tutor-key-changed', onKeyChanged); };
   }, []);
@@ -238,8 +263,24 @@ export async function classifyQuestion(
   return { categoryId: hit.id, reason: parsed.reason ?? '' };
 }
 
-/** 未配置 Key 时的引导条（全站统一去右上角设置） */
+/** 未配置 Key 或未登录时的引导条（全站统一引导登录或去右上角设置） */
 function KeyGuide() {
+  const needsLogin = !!serverStatusCache?.serverKey && !!serverStatusCache?.requiresLogin && !serverStatusCache?.authenticated && !getTutorConfig();
+  if (needsLogin) {
+    return (
+      <div className="w-full flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-[#3a2f1e] bg-[#1d1912] px-3 py-2 text-[11px] text-[#d4b578]">
+        <a
+          href="/login?next=/pro"
+          className="font-semibold text-[#f0dca8] underline underline-offset-2 hover:text-white transition-colors"
+        >
+          请先登录 Yarrow 主站账号使用默认助教 →
+        </a>
+        <button onClick={openTutorSettings} className="text-[#a89f8a] hover:text-[#d4b578] underline underline-offset-2 transition-colors">
+          或自填 API Key
+        </button>
+      </div>
+    );
+  }
   return (
     <button
       onClick={openTutorSettings}
@@ -331,6 +372,11 @@ export function TutorPanel({
         {error && (
           <div className="text-[11px] text-red-300 bg-red-400/10 border border-red-400/25 rounded px-2 py-1.5 whitespace-pre-wrap">
             {error}
+            {/登录/.test(error) && (
+              <a href="/login?next=/pro" className="block mt-1 text-[#f0dca8] underline underline-offset-2">
+                前往 Yarrow 主站登录 →
+              </a>
+            )}
             {/API Key|401|未提供/.test(error) && (
               <button onClick={openTutorSettings} className="block mt-1 text-[#d4b578] underline underline-offset-2">
                 去右上角「设置」配置助教模型 →
@@ -487,6 +533,11 @@ export function AiVerdict({ systemPrompt, guaContext, title, intro, buttonText, 
         {error && (
           <div className="text-[11px] text-red-300 bg-red-400/10 border border-red-400/25 rounded px-2 py-1.5 whitespace-pre-wrap">
             {error}
+            {/登录/.test(error) && (
+              <a href="/login?next=/pro" className="block mt-1 text-[#f0dca8] underline underline-offset-2">
+                前往 Yarrow 主站登录 →
+              </a>
+            )}
             {/API Key|401|未提供/.test(error) && (
               <button onClick={openTutorSettings} className="block mt-1 text-[#d4b578] underline underline-offset-2">
                 去右上角「设置」配置助教模型 →

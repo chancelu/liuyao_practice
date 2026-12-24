@@ -36,12 +36,12 @@ function tutorProxy(envKey: string, envEndpoint?: string, envModel?: string): Pl
     name: "deepseek-tutor-proxy",
     configureServer(server) {
       server.middlewares.use("/api/tutor", (req, res) => {
-        // GET：探测服务端是否已配置 DEEPSEEK_API_KEY（前端据此显示「站点默认模型已就绪」）
+        // GET：探测服务端是否已配置 DEEPSEEK_API_KEY（本地开发不强制登录门槛）
         if (req.method === "GET") {
           res.statusCode = 200
           res.setHeader("Content-Type", "application/json; charset=utf-8")
           res.setHeader("Cache-Control", "no-store")
-          res.end(JSON.stringify({ serverKey: !!envKey, defaultModel }))
+          res.end(JSON.stringify({ serverKey: !!envKey, defaultModel, requiresLogin: false, authenticated: !!envKey }))
           return
         }
         if (req.method !== "POST") {
