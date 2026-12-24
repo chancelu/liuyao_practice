@@ -80,7 +80,7 @@ export function parseBaziText(text: string): BaziOcr {
     pillars.push(byLabel[i] ?? seq.find((g) => !pillars.includes(g)) ?? '');
   }
   if (pillars.some((p) => !p)) {
-    throw new Error('离线 OCR 未能从图中读出完整四柱干支。离线只认文字版式，建议改用「在线 · Kimi 视觉」识别。');
+    throw new Error('离线 OCR 未能从图中读出完整四柱干支。离线只认文字版式，建议改用「在线 · AI 视觉」识别。');
   }
   const p4 = pillars as [string, string, string, string];
   const invalid = p4.map((g, i) => (gzValid(g) ? -1 : i)).filter((i) => i >= 0);
@@ -129,7 +129,7 @@ export function parseLiuyaoText(text: string): LiuyaoOcr {
   }
 
   if (yaos.some((v) => v === null)) {
-    throw new Error('离线 OCR 未能读出完整六爻（只认「老阳/少阴/单/拆/重/交」等文字标注，读不了纯图形爻画）。建议改用「在线 · Kimi 视觉」识别。');
+    throw new Error('离线 OCR 未能读出完整六爻（只认「老阳/少阴/单/拆/重/交」等文字标注，读不了纯图形爻画）。建议改用「在线 · AI 视觉」识别。');
   }
 
   // 顺带提取日期

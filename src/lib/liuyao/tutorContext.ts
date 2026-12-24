@@ -1,4 +1,4 @@
-// 助教上下文装配：把当前排盘与解读状态序列化为教学上下文，供 Kimi 助教针对性答疑
+// 助教上下文装配：把当前排盘与解读状态序列化为教学上下文，供 AI 助教针对性答疑
 import type { PaiPan } from './engine';
 import type { Interpretation } from './interpret';
 

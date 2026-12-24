@@ -6,10 +6,12 @@ import { Send, Loader2, MessageCircleQuestion, X, Sparkles, RefreshCw, Settings 
 export interface ChatMsg { role: 'user' | 'assistant' | 'system'; content: string }
 
 // —— 助教模型配置（端点 / Key / Model ID）——
-export const DEFAULT_ENDPOINT = 'https://api.kimi.com/coding/v1/chat/completions';
-export const DEFAULT_MODEL = 'k3-256k';
+export const DEFAULT_ENDPOINT = 'https://api.deepseek.com/chat/completions';
+export const DEFAULT_MODEL = 'deepseek-flash';
+const LEGACY_KIMI_ENDPOINT = 'https://api.kimi.com/coding/v1/chat/completions';
+const LEGACY_KIMI_MODEL = 'k3-256k';
 const CFG_STORAGE = 'tutor_model_config';
-const OLD_KEY_STORAGE = 'kimi_tutor_api_key'; // 旧版单 Key 存储键，读取时自动迁移
+const OLD_KEY_STORAGE = 'kimi_tutor_api_key'; // 旧版单 Key 存储键，读取时安全迁回 Kimi 端点
 
 export interface TutorConfig { endpoint: string; apiKey: string; model: string }
 
@@ -20,10 +22,10 @@ export function getTutorConfig(): TutorConfig | null {
       const c = JSON.parse(raw) as TutorConfig;
       if (c && c.endpoint && c.apiKey && c.model) return c;
     }
-    // 迁移旧版：只有 Kimi Key 的情况
+    // 迁移旧版：只有 Kimi Key 的情况（迁回 Kimi 官方端点，避免把旧 Kimi Key 误发给 DeepSeek）
     const old = localStorage.getItem(OLD_KEY_STORAGE);
     if (old) {
-      const cfg: TutorConfig = { endpoint: DEFAULT_ENDPOINT, apiKey: old, model: DEFAULT_MODEL };
+      const cfg: TutorConfig = { endpoint: LEGACY_KIMI_ENDPOINT, apiKey: old, model: LEGACY_KIMI_MODEL };
       localStorage.setItem(CFG_STORAGE, JSON.stringify(cfg));
       localStorage.removeItem(OLD_KEY_STORAGE);
       return cfg;

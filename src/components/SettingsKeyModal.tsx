@@ -10,8 +10,9 @@ import {
 import { useI18n } from '../lib/i18n';
 
 const PRESETS: { name: string; endpoint: string; model: string; hint: string }[] = [
-  { name: 'Kimi K3（默认）', endpoint: DEFAULT_ENDPOINT, model: DEFAULT_MODEL, hint: 'kimi.com 控制台获取 Key，支持视觉' },
-  { name: 'DeepSeek', endpoint: 'https://api.deepseek.com/chat/completions', model: 'deepseek-chat', hint: 'platform.deepseek.com 获取 Key' },
+  { name: 'DeepSeek Flash（默认）', endpoint: DEFAULT_ENDPOINT, model: DEFAULT_MODEL, hint: 'platform.deepseek.com 获取 Key，V4.1 Flash 支持视觉' },
+  { name: 'DeepSeek V4 Pro', endpoint: DEFAULT_ENDPOINT, model: 'deepseek-v4-pro', hint: '推理更强，不支持截图识别' },
+  { name: 'Kimi K3', endpoint: 'https://api.kimi.com/coding/v1/chat/completions', model: 'k3-256k', hint: 'kimi.com 控制台获取 Key，支持视觉' },
   { name: 'OpenAI', endpoint: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o-mini', hint: 'platform.openai.com 获取 Key，gpt-4o 系支持视觉' },
   { name: '自定义', endpoint: '', model: '', hint: '任意 OpenAI 兼容端点' },
 ];
@@ -61,7 +62,10 @@ export function TutorSettingsModal({ onClose }: { onClose: () => void }) {
     // 只填域名/根路径时自动补全 OpenAI 兼容聊天路径
     try {
       const u = new URL(ep);
-      if (u.pathname === '/' || u.pathname === '') { u.pathname = '/v1/chat/completions'; ep = u.toString(); }
+      if (u.pathname === '/' || u.pathname === '') {
+        u.pathname = u.hostname === 'api.deepseek.com' ? '/chat/completions' : '/v1/chat/completions';
+        ep = u.toString();
+      }
     } catch { return; }
     setTutorConfig({ endpoint: ep, apiKey: key, model: m });
     setSaved(getTutorConfig());
@@ -145,7 +149,7 @@ export function TutorSettingsModal({ onClose }: { onClose: () => void }) {
             <div className="flex items-start gap-2.5 rounded-lg border border-emerald-400/20 bg-emerald-400/5 px-3.5 py-3">
               <CheckCircle2 size={15} className="text-emerald-300 mt-0.5 shrink-0" />
               <div className="text-xs leading-relaxed text-[#9fc3ae]">
-                <b className="text-emerald-300">站点默认模型已就绪</b>（Kimi K3 · 站长配置）—— 不配任何东西，全站「问助教」直接可用。
+                <b className="text-emerald-300">站点默认模型已就绪</b>（DeepSeek V4.1 Flash · 站长配置）—— 不配任何东西，全站「问助教」直接可用。
               </div>
             </div>
           ) : (
@@ -220,7 +224,7 @@ export function TutorSettingsModal({ onClose }: { onClose: () => void }) {
               <div className="flex items-center gap-2">
                 <input value={model} onChange={(e) => setModel(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) save(); }}
-                  placeholder="Model ID（如 k3-256k / deepseek-chat）" className={inputCls} />
+                  placeholder="Model ID（如 deepseek-flash / deepseek-v4-pro / gpt-4o-mini）" className={inputCls} />
                 <button
                   onClick={save}
                   disabled={!endpoint.trim() || !apiKey.trim() || !model.trim() || !endpoint.trim().startsWith('https://')}
@@ -236,7 +240,7 @@ export function TutorSettingsModal({ onClose }: { onClose: () => void }) {
           )}
 
           <p className="text-[10px] text-[#6b6353] leading-relaxed border-t border-[#3a2f1e]/60 pt-3">
-            说明：配置只保存在你本机浏览器的 localStorage，随请求头发给本站服务器代理转发，不会写入任何文件或代码仓库；站点环境变量 Key 只会发给 Kimi 官方端点，绝不会转发给你配置的第三方端点。截图识别功能需要视觉模型（如 Kimi K3、gpt-4o 系）。
+            说明：配置只保存在你本机浏览器的 localStorage，随请求头发给本站服务器代理转发，不会写入任何文件或代码仓库；站点环境变量 Key 只会发给 DeepSeek 官方端点，绝不会转发给你配置的第三方端点。截图识别功能需要视觉模型（如 deepseek-flash、gpt-4o 系、Kimi K3）。
           </p>
         </div>
       </div>
